@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { siteName, siteSubtitle } from '@/lib/brand';
 import { THEME_KEY } from '@/lib/theme';
+import { RegisterSW } from '@/components/RegisterSW';
 
 export const metadata: Metadata = {
   title: `${siteName} · ${siteSubtitle}`,
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="font-sans antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         {children}
+        <RegisterSW />
       </body>
     </html>
   );
