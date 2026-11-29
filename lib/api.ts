@@ -24,6 +24,9 @@ export const api = {
   me(): Promise<{ authenticated: boolean }> {
     return request('/api/auth/me');
   },
+  journeyStats(): Promise<{ seconds: number; week: number; today: number; month: number }> {
+    return request('/api/journey');
+  },
   logout(): Promise<{ ok: boolean }> {
     return request('/api/auth/logout', { method: 'POST' });
   },

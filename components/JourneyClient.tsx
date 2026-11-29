@@ -3,14 +3,21 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Check, Crown, Lock, Moon, Sparkles, Star, Sun, X } from 'lucide-react';
+import { api } from '@/lib/api';
 import { JOURNEY_HOURS, JOURNEY_LEVELS, JOURNEY_TARGETS, journeyState, hm } from '@/lib/journey';
 import { journeyRank } from '@/lib/journey-rank';
 import type { JourneyStats } from '@/lib/journey-stats';
 import styles from './JourneyPages.module.css';
 
-export function JourneyClient({ stats }: { stats: JourneyStats }) {
-  const state = journeyState(stats.seconds);
-  const rank = journeyRank(stats.seconds);
+export function JourneyClient() {
+  const [stats, setStats] = useState<JourneyStats | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api.journeyStats().then((next) => { if (alive) setStats(next); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  // 壳是静态的，数据到了再画，避免闪一屏 0。所有 hooks 必须在提前返回之前。
+  const state = journeyState((stats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
   const [celebrating, setCelebrating] = useState<number | null>(null);
 
   useEffect(() => {
@@ -24,6 +31,8 @@ export function JourneyClient({ stats }: { stats: JourneyStats }) {
     }
   }, [state.cleared]);
 
+  if (!stats) return <main className={`page ${styles.root}`}><div className="empty-state" role="status">正在载入...</div></main>;
+  const rank = journeyRank(stats.seconds);
   const clearedLevel = celebrating ? JOURNEY_LEVELS[celebrating - 1] : null;
   const progress = state.completed ? 100 : Math.min(100, (state.currentDone / Math.max(1, state.currentTarget)) * 100);
   const remain = state.completed ? 0 : Math.max(0, state.nextAt - state.seconds);

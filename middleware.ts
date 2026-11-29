@@ -29,6 +29,10 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // 页面是静态壳，不含数据：不逐次验登录（验一次要跑一遍密钥派生，切页就慢）。
+  // 数据全在 /api，未登录 401，客户端 api() 收到 401 自己跳 /login。
+  if (!isApi && pathname !== '/login') return NextResponse.next();
+
   const loggedIn = await readSession(req);
 
   if (isApi) {
@@ -36,12 +40,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname === '/login') {
-    return loggedIn ? NextResponse.redirect(new URL('/', req.url)) : NextResponse.next();
-  }
-
-  if (!loggedIn) return NextResponse.redirect(new URL('/login', req.url));
-  return NextResponse.next();
+  return loggedIn ? NextResponse.redirect(new URL('/', req.url)) : NextResponse.next();
 }
 
 export const config = {
