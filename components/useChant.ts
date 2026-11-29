@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
+import { readCache, writeCache } from '@/lib/cache';
 import { storageNamespace } from '@/lib/brand';
 import {
   applyServerSnapshot,
@@ -115,6 +116,7 @@ export function useChant() {
       if (state) next[counter.id] = state;
     }
     commitStates(next);
+    writeCache('counters', list); // 每次服务端校对成功都刷新本地显示缓存
   }
 
   // 初始化：设置 / 计数器列表（服务端权威）。不再有 localStorage 对账 / 补推遗留 pending。
@@ -127,6 +129,20 @@ export function useChant() {
       storageReady.current = true;
     } catch {
       setError('无法读取待同步敲击，请检查浏览器存储设置');
+    }
+    // 本地有缓存就先画出来（零等待），后台 refreshCounts 回来再校对。
+    const cached = readCache<Counter[]>('counters');
+    if (cached && cached.length) {
+      commitCounters(cached);
+      const today = dateKey(new Date(), s.timeZone);
+      const pending = new Set(retryRef.current.values().map((item) => item.counterId));
+      const warm = { ...statesRef.current };
+      for (const counter of cached) {
+        const state = applyServerSnapshot(warm[counter.id], counter, today, true, pending.has(counter.id));
+        if (state) warm[counter.id] = state;
+      }
+      commitStates(warm);
+      setLoading(false);
     }
     void refreshCounts()
       .then(() => { if (storageReady.current) drainRetry(); })

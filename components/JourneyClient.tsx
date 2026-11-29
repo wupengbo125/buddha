@@ -4,16 +4,19 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Check, Crown, Lock, Moon, Sparkles, Star, Sun, X } from 'lucide-react';
 import { api } from '@/lib/api';
+import { readCache, writeCache } from '@/lib/cache';
 import { JOURNEY_HOURS, JOURNEY_LEVELS, JOURNEY_TARGETS, journeyState, hm } from '@/lib/journey';
 import { journeyRank } from '@/lib/journey-rank';
 import type { JourneyStats } from '@/lib/journey-stats';
 import styles from './JourneyPages.module.css';
 
 export function JourneyClient() {
-  const [stats, setStats] = useState<JourneyStats | null>(null);
+  const [stats, setStats] = useState<JourneyStats | null>(() => readCache<JourneyStats>('journey'));
   useEffect(() => {
     let alive = true;
-    api.journeyStats().then((next) => { if (alive) setStats(next); }).catch(() => {});
+    api.journeyStats()
+      .then((next) => { if (alive) { setStats(next); writeCache('journey', next); } })
+      .catch(() => {});
     return () => { alive = false; };
   }, []);
   // 壳是静态的，数据到了再画，避免闪一屏 0。所有 hooks 必须在提前返回之前。

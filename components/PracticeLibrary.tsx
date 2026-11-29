@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Bookmark, Check, ChevronDown, ChevronRight, ChevronUp, CircleArrowRight, Copy, EllipsisVertical, Pencil, Plus, RefreshCw, RotateCcw, Save, Share2, Trash2, X } from 'lucide-react';
 import type { Practice } from '@/lib/practice-types';
+import { readCache, writeCache } from '@/lib/cache';
 import styles from './PracticePages.module.css';
 
 function durationLabel(seconds: number): string {
@@ -111,16 +112,30 @@ export function PracticeLibrary() {
     setNeedsLogin(failure instanceof PracticeRequestError && failure.status === 401);
   }
 
+  const loadedRef = useRef(false);
+  // 每次数据变化写回本地显示缓存：改完发愿直接关掉，下次打开也是新的。
+  useEffect(() => { if (loadedRef.current) writeCache('practices', { practices, wishlists }); }, [practices, wishlists]);
+
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
     setError('');
     setNeedsLogin(false);
+    // 本地有缓存就先画出来，后台再校对；没有才转圈。
+    const cached = readCache<{ practices: Practice[]; wishlists: Wishlist[] }>('practices');
+    if (cached) {
+      setPractices(cached.practices);
+      setWishlists(cached.wishlists);
+      loadedRef.current = true;
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     Promise.all([
       practiceRequest<Practice[]>('/api/practices', 'GET', undefined, controller.signal),
       practiceRequest<Wishlist[]>('/api/wishlists', 'GET', undefined, controller.signal).catch(() => [] as Wishlist[]),
     ])
       .then(([owned, lists]) => {
+        loadedRef.current = true;
         setWishlists(lists);
         setPractices(owned);
         const editId = new URLSearchParams(window.location.search).get('edit');
