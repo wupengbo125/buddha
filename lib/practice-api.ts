@@ -33,7 +33,7 @@ export const detailHandlers = {
     const owner = await practiceOwner(req);
     if (!owner) return jsonError('未登录', 401);
     try {
-      const body = z.object({ action: z.enum(['publish', 'unpublish', 'copy', 'like', 'favorite', 'restart', 'zero']), enabled: z.boolean().optional().default(true) }).parse(await readJson(req));
+      const body = z.object({ action: z.enum(['publish', 'unpublish', 'copy', 'like', 'favorite', 'restart', 'zero', 'up', 'down']), enabled: z.boolean().optional().default(true) }).parse(await readJson(req));
       const id = (await context.params).id;
       if (body.action === 'like' || body.action === 'favorite') return NextResponse.json(await changeInteraction(getEnv().DB, id, owner, body.action, body.enabled));
       if (body.action === 'copy') return NextResponse.json(await copyContent(getEnv().DB, id, owner));
@@ -53,6 +53,23 @@ export const detailHandlers = {
         // 完成判定为 total >= (rounds_done + 1) * 目标，所以下一轮要再念满一个目标才算完成。
         const now = new Date().toISOString();
         await getEnv().DB.prepare('UPDATE practices SET round_done = 0, rounds_done = rounds_done + 1, updated_at = ? WHERE id = ? AND owner_id = ?').bind(now, id, owner).run();
+        return NextResponse.json({ ok: true });
+      }
+      if (body.action === 'up' || body.action === 'down') {
+        // 与相邻项交换序号（序号唯一，交换即完成上移/下移）；到头/到尾是空操作。
+        const db = getEnv().DB;
+        const mine = await db.prepare('SELECT sort_order FROM practices WHERE id = ? AND owner_id = ?').bind(id, owner).first<{ sort_order: number }>();
+        if (!mine) return jsonError('发愿不存在', 404);
+        const neighbor = body.action === 'up'
+          ? await db.prepare('SELECT id, sort_order FROM practices WHERE owner_id = ? AND sort_order < ? ORDER BY sort_order DESC LIMIT 1').bind(owner, mine.sort_order).first<{ id: string; sort_order: number }>()
+          : await db.prepare('SELECT id, sort_order FROM practices WHERE owner_id = ? AND sort_order > ? ORDER BY sort_order ASC LIMIT 1').bind(owner, mine.sort_order).first<{ id: string; sort_order: number }>();
+        if (!neighbor) return NextResponse.json({ ok: true });
+        const now = new Date().toISOString();
+        if (!db.batch) throw new Error('D1 batch is required');
+        await db.batch([
+          db.prepare('UPDATE practices SET sort_order = ?, updated_at = ? WHERE id = ? AND owner_id = ?').bind(neighbor.sort_order, now, id, owner),
+          db.prepare('UPDATE practices SET sort_order = ?, updated_at = ? WHERE id = ? AND owner_id = ?').bind(mine.sort_order, now, neighbor.id, owner),
+        ]);
         return NextResponse.json({ ok: true });
       }
       if (body.action === 'unpublish') return NextResponse.json(await withdrawContent(getEnv().DB, id, owner));

@@ -121,6 +121,25 @@ describe('practice API', () => {
     expect(withdrawn.visibility).toBe('private');
   });
 
+  it('moves a practice up and down the list and keeps boundaries put', async () => {
+    const practices = await import('@/app/api/practices/route');
+    const detail = await import('@/app/api/practices/[id]/route');
+    for (const name of ['first', 'second', 'third']) await readJson<Practice>(practices.POST(request('practices', 'POST', { name, prompts: [], target: 108 })));
+    const list = async () => (await readJson<Practice[]>(practices.GET(request('practices', 'GET')))).map((entry) => entry.name);
+    expect(await list()).toEqual(['first', 'second', 'third']);
+    const middle = (await readJson<Practice[]>(practices.GET(request('practices', 'GET'))))[1];
+    await detail.POST(request(`practices/${middle.id}`, 'POST', { action: 'up' }), context(middle.id));
+    expect(await list()).toEqual(['second', 'first', 'third']);
+    await detail.POST(request(`practices/${middle.id}`, 'POST', { action: 'down' }), context(middle.id));
+    expect(await list()).toEqual(['first', 'second', 'third']);
+    const first = (await readJson<Practice[]>(practices.GET(request('practices', 'GET'))))[0];
+    await detail.POST(request(`practices/${first.id}`, 'POST', { action: 'up' }), context(first.id));
+    expect(await list()).toEqual(['first', 'second', 'third']);
+    const third = (await readJson<Practice[]>(practices.GET(request('practices', 'GET'))))[2];
+    await detail.POST(request(`practices/${third.id}`, 'POST', { action: 'down' }), context(third.id));
+    expect(await list()).toEqual(['first', 'second', 'third']);
+  });
+
   it('restart clears the finished round without touching totals', async () => {
     const practices = await import('@/app/api/practices/route');
     const detail = await import('@/app/api/practices/[id]/route');

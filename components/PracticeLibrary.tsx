@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Bookmark, Check, ChevronDown, ChevronRight, ChevronUp, CircleArrowRight, Copy, EllipsisVertical, Pencil, Plus, RefreshCw, RotateCcw, Save, Share2, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bookmark, Check, ChevronDown, ChevronRight, ChevronUp, Copy, EllipsisVertical, Pencil, Plus, RefreshCw, RotateCcw, Save, Share2, Trash2, X } from 'lucide-react';
 import type { Practice } from '@/lib/practice-types';
 import { readCache, writeCache } from '@/lib/cache';
 import styles from './PracticePages.module.css';
@@ -100,7 +100,6 @@ export function PracticeLibrary() {
   const [lastPracticeId, setLastPracticeId] = useState('');
   const [editor, setEditor] = useState<Editor | null>(null);
   const [busy, setBusy] = useState(false);
-  const [expanded, setExpanded] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{ item: Practice; action: 'delete' | 'restart' | 'zero' } | null>(null);
   const [menu, setMenu] = useState<Practice | null>(null);
   const [foldOpen, setFoldOpen] = useState(false);
@@ -252,6 +251,32 @@ export function PracticeLibrary() {
     }
   }
 
+  // 上移/下移：服务端交换序号，本地同步交换数组顺序（列表顺序就是显示顺序）。
+  async function movePractice(item: Practice, direction: number) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await practiceRequest(`/api/practices/${encodeURIComponent(item.id)}`, 'POST', { action: direction < 0 ? 'up' : 'down' });
+      setPractices((previous) => {
+        const index = previous.findIndex((entry) => entry.id === item.id);
+        const target = index + direction;
+        if (index < 0 || target < 0 || target >= previous.length) return previous;
+        const next = [...previous];
+        [next[index], next[target]] = [next[target], next[index]];
+        return next;
+      });
+      setNotice(direction < 0 ? '已上移' : '已下移');
+    } catch (failure) {
+      showError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const menuIndex = menu ? practices.findIndex((entry) => entry.id === menu.id) : -1;
+
   async function share(item: Practice) {
     setError('');
     try {
@@ -329,17 +354,15 @@ export function PracticeLibrary() {
   const renderCard = (item: Practice) => (
     <li className={`${styles.contentRow} ${isRunning(item) ? styles.runningRow : ''}`} key={item.id}>
       <div className={styles.rowHeading}>
-        <button type="button" className={styles.rowMain} aria-expanded={expanded === item.id} disabled={busy} onClick={() => setExpanded((current) => current === item.id ? null : item.id)}>
+        <button type="button" className={styles.rowMain} disabled={busy} onClick={() => startPractice(item)}>
           <div className={styles.rowTitleLine}><h2 className={styles.contentTitle}>{item.name}</h2>{item.visibility === 'public' && <span className={styles.publicBadge} title="已公开到广场" aria-label="已公开">P</span>}</div>
           <p className={`${styles.rowMeta} ${isRunning(item) ? styles.rowMetaRunning : ''}`}>{item.targetKind === 'time' ? `今日 ${durationLabel(item.today_total ?? 0)} · 累计 ${durationLabel(item.personal_total ?? 0)} · 目标 ${durationLabel(item.targetSeconds)}` : `今日 ${(item.today_total ?? 0).toLocaleString()} · 累计 ${(item.personal_total ?? 0).toLocaleString()} · 目标 ${item.target.toLocaleString()}`}</p>
         </button>
         <div className={styles.cardButtons}>
-          <button type="button" className="icon-button" title={`进入 ${item.name}`} aria-label={`进入 ${item.name}`} disabled={busy} onClick={() => startPractice(item)}><CircleArrowRight size={19} /></button>
           <button type="button" className={styles.more} title={`${item.name} 的更多操作`} aria-label={`${item.name} 的更多操作`} aria-haspopup="dialog" aria-expanded={menu?.id === item.id} disabled={busy} onClick={() => { setMenu(item); setConfirmation(null); }}><EllipsisVertical size={18} /></button>
         </div>
       </div>
       <div className={styles.rowProgress} data-done={item.roundDone ? 'true' : 'false'} aria-hidden="true"><i style={{ width: `${progressOf(item)}%` }} /></div>
-      {expanded === item.id && <div className={styles.details}>{item.prompts.length > 0 && <><h3 className={styles.meta}>弹幕</h3><ol className={styles.promptList}>{item.prompts.map((prompt, index) => <li key={index}>{prompt}</li>)}</ol></>}</div>}
     </li>
   );
 
@@ -433,25 +456,17 @@ export function PracticeLibrary() {
         <button type="button" className={`${styles.sheetRow} ${styles.sheetDanger}`} disabled={busy} onClick={async () => { const list = listMenu; setListMenu(null); setBusy(true); try { await practiceRequest(`/api/wishlists/${encodeURIComponent(list.id)}`, 'DELETE'); setWishlists((previous) => previous.filter((entry) => entry.id !== list.id)); if (activeList === list.id) setActiveList('all'); setNotice('愿单已删除'); } catch (failure) { showError(failure); } finally { setBusy(false); } }}><Trash2 size={18} />删除愿单<span className={styles.sheetHint}>发愿本身不受影响</span></button>
         <button type="button" className={styles.sheetCancel} onClick={() => setListMenu(null)}>取消</button>
       </div>}
-      {listMenu && <div className={styles.scrim} onClick={() => setListMenu(null)} />}
-      {listMenu && <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={`${listMenu.name} 的愿单操作`}>
-        <div className={styles.sheetGrab} />
-        <p className={styles.sheetK}>愿单</p>
-        <h2 className={styles.sheetTitle}>{listMenu.name}</h2>
-        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setListEditor({ id: listMenu.id, name: listMenu.name }); setListMenu(null); setError(''); }}><Pencil size={18} />改名<span className={styles.sheetHint}>只改名字</span></button>
-        <button type="button" className={`${styles.sheetRow} ${styles.sheetDanger}`} disabled={busy} onClick={async () => { const list = listMenu; setListMenu(null); setBusy(true); try { await practiceRequest(`/api/wishlists/${encodeURIComponent(list.id)}`, 'DELETE'); setWishlists((previous) => previous.filter((entry) => entry.id !== list.id)); if (activeList === list.id) setActiveList('all'); setNotice('愿单已删除'); } catch (failure) { showError(failure); } finally { setBusy(false); } }}><Trash2 size={18} />删除愿单<span className={styles.sheetHint}>发愿本身不受影响</span></button>
-        <button type="button" className={styles.sheetCancel} onClick={() => setListMenu(null)}>取消</button>
-      </div>}
       {menu && <div className={styles.scrim} onClick={() => setMenu(null)} />}
       {menu && <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={`${menu.name} 的更多操作`}>
         <div className={styles.sheetGrab} />
         <p className={styles.sheetK}>可以做什么</p>
         <h2 className={styles.sheetTitle}>{menu.name}</h2>
         <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setEditor(makeEditor(menu)); setMenu(null); }}><Pencil size={18} />编辑<span className={styles.sheetHint}>名称 · 内容 · 提示</span></button>
+        <button type="button" className={styles.sheetRow} disabled={busy || menuIndex <= 0} onClick={() => { void movePractice(menu, -1); setMenu(null); }}><ArrowUp size={18} />上移<span className={styles.sheetHint}>往列表上面挪一位</span></button>
+        <button type="button" className={styles.sheetRow} disabled={busy || menuIndex < 0 || menuIndex >= practices.length - 1} onClick={() => { void movePractice(menu, 1); setMenu(null); }}><ArrowDown size={18} />下移<span className={styles.sheetHint}>往列表下面挪一位</span></button>
         <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { mutate(menu, 'copy'); setMenu(null); }}><Copy size={18} />复制<span className={styles.sheetHint}>含提示与目标</span></button>
         {menu.visibility === 'public' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { share(menu); setMenu(null); }}><Share2 size={18} />复制分享链接<span className={styles.sheetHint}>复制链接</span></button>}
         <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setAdding(menu); setMenu(null); }}><Bookmark size={18} />加入愿单<span className={styles.sheetHint}>可多选</span></button>
-        {activeList !== 'all' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { const list = wishlists.find((entry) => entry.id === activeList); if (list) void toggleMembership(menu, list.id); setMenu(null); }}><Bookmark size={18} />移出当前愿单<span className={styles.sheetHint}>{wishlists.find((entry) => entry.id === activeList)?.name}</span></button>}
         {activeList !== 'all' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { const list = wishlists.find((entry) => entry.id === activeList); if (list) void toggleMembership(menu, list.id); setMenu(null); }}><Bookmark size={18} />移出当前愿单<span className={styles.sheetHint}>{wishlists.find((entry) => entry.id === activeList)?.name}</span></button>}
         {menu.roundDone && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'restart' }); setMenu(null); }}><RotateCcw size={18} />再念一次<span className={styles.sheetHint}>回到未完成</span></button>}
         <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'zero' }); setMenu(null); }}><RotateCcw size={18} />归零<span className={styles.sheetHint}>今日与累计清零</span></button>

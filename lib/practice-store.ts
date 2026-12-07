@@ -88,7 +88,7 @@ export async function ownedContent(db: D1Database, id: string, owner: string, da
 }
 
 export async function listPractices(db: D1Database, owner: string, date: string): Promise<Practice[]> {
-  const rows = await db.prepare(`SELECT *, ${personalTotalSql}, ${todayTotalSql} FROM practices WHERE owner_id = ? ORDER BY created_at, id`).bind(date, owner).all<PracticeRow>();
+  const rows = await db.prepare(`SELECT *, ${personalTotalSql}, ${todayTotalSql} FROM practices WHERE owner_id = ? ORDER BY sort_order, created_at, id`).bind(date, owner).all<PracticeRow>();
   return Promise.all((rows.results ?? []).map(async (row) => ({ ...practiceFromRow(row), ...await interactionState(db, 'practices', row.id, owner) })));
 }
 
@@ -96,8 +96,8 @@ export async function createPractice(db: D1Database, owner: string, body: unknow
   const input = practiceInput.parse(body);
   const id = ulid();
   const now = new Date().toISOString();
-  await db.prepare('INSERT INTO practices (id, owner_id, name, description, prompts, target, target_kind, target_seconds, idle_seconds, min_seconds, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, owner, input.name, input.description, JSON.stringify(input.prompts), input.target, input.targetKind, input.targetSeconds, input.idleSeconds, input.minSeconds, now, now).run();
+  await db.prepare('INSERT INTO practices (id, owner_id, name, description, prompts, target, target_kind, target_seconds, idle_seconds, min_seconds, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM practices WHERE owner_id = ?), ?, ?)')
+    .bind(id, owner, input.name, input.description, JSON.stringify(input.prompts), input.target, input.targetKind, input.targetSeconds, input.idleSeconds, input.minSeconds, owner, now, now).run();
   const row = await db.prepare('SELECT * FROM practices WHERE id = ? AND owner_id = ?').bind(id, owner).first<PracticeRow>();
   return practiceFromRow(row!);
 }
