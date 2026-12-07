@@ -50,6 +50,34 @@ export async function signSession(secret: string, subject = SESSION_SUBJECT): Pr
     .sign(new TextEncoder().encode(secret));
 }
 
+/** 注册账号口令哈希：PBKDF2-SHA256，格式 pbkdf2$轮数$盐$结果。 */
+const PBKDF2_ITERATIONS = 100_000;
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function hashPassword(password: string): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' }, key, 256);
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${toHex(salt)}$${toHex(new Uint8Array(bits))}`;
+}
+
+/** 校验注册口令：格式不对 / 派生失败一律 false，不抛错。 */
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  try {
+    const [algo, rounds, saltHex, expectedHex] = stored.split('$');
+    if (algo !== 'pbkdf2' || !rounds || !saltHex || !expectedHex) return false;
+    const salt = Uint8Array.from(saltHex.match(/.{2}/g)!.map((byte) => parseInt(byte, 16)));
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: Number(rounds), hash: 'SHA-256' }, key, 256));
+    return timingSafeEqual(toHex(bits), expectedHex);
+  } catch {
+    return false;
+  }
+}
+
 /** 校验签名 / 过期 / subject；任一不合法返回 null（一律视为未登录）。 */
 export async function verifySession(token: string, secret: string): Promise<SessionPayload | null> {
   try {

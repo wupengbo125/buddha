@@ -94,7 +94,7 @@ export interface LoginAccount {
 }
 
 /** 账号归属 id：主账号沿用 'owner'（历史数据都在它名下），其他人用用户名哈希，互不干扰。 */
-async function ownerFor(username: string): Promise<string> {
+export async function ownerFor(username: string): Promise<string> {
   if (username === getUsername()) return OWNER_ID;
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`buddha-account:${username}`));
   return `guest-${Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16)}`;

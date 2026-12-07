@@ -78,6 +78,10 @@ export function LoginForm() {
         >
           {loading ? '正在登录...' : '登录'}<ArrowRight size={18} />
         </button>
+
+        <p className="mt-4 text-center text-sm text-muted">
+          还没有账号？<a href="/register" className="underline">注册</a>
+        </p>
       </form>
     </main>
   );
