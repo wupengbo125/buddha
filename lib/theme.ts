@@ -13,30 +13,20 @@ export const PALETTE_KEY = `${storageNamespace}:palette`;
 export const DEFAULT_PALETTE: Palette = 'gold';
 
 export const PALETTES = [
-  { id: 'gold', label: '佛金', light: '#9e742a', dark: '#d6ae60', bgLight: '#faf7f0', bgDark: '#141210' },
-  { id: 'jade', label: '静玉', light: '#2d6251', dark: '#7eae96', bgLight: '#f8f7f4', bgDark: '#121211' },
-  { id: 'sandal', label: '沉香', light: '#84573b', dark: '#c49a78', bgLight: '#f9f6f1', bgDark: '#151210' },
-  { id: 'cinnabar', label: '朱砂', light: '#9f4a3f', dark: '#d48276', bgLight: '#f9f6f4', bgDark: '#151212' },
-  { id: 'mist', label: '雾岚', light: '#4a657a', dark: '#8ba7bc', bgLight: '#f6f7f8', bgDark: '#111315' },
+  { id: 'gold', label: '佛金', light: '#9e742a', dark: '#d6ae60' },
+  { id: 'jade', label: '静玉', light: '#2d6251', dark: '#7eae96' },
+  { id: 'sandal', label: '沉香', light: '#84573b', dark: '#c49a78' },
+  { id: 'cinnabar', label: '朱砂', light: '#9f4a3f', dark: '#d48276' },
+  { id: 'mist', label: '雾岚', light: '#4a657a', dark: '#8ba7bc' },
 ] as const satisfies readonly {
   id: Palette;
   label: string;
   light: string;
   dark: string;
-  bgLight: string;
-  bgDark: string;
 }[];
 
-export const PALETTE_BG: Record<Palette, { light: string; dark: string }> = {
-  gold: { light: PALETTES[0].bgLight, dark: PALETTES[0].bgDark },
-  jade: { light: PALETTES[1].bgLight, dark: PALETTES[1].bgDark },
-  sandal: { light: PALETTES[2].bgLight, dark: PALETTES[2].bgDark },
-  cinnabar: { light: PALETTES[3].bgLight, dark: PALETTES[3].bgDark },
-  mist: { light: PALETTES[4].bgLight, dark: PALETTES[4].bgDark },
-};
-
-/** 浏览器默认状态栏颜色，与默认色系（佛金）的 --c-bg 对应。 */
-export const THEME_COLORS = PALETTE_BG[DEFAULT_PALETTE];
+/** 浏览器状态栏颜色，与统一中性背景色（浅 #f6f7f8 / 深 #111315）对应。 */
+export const THEME_COLORS = { light: '#f6f7f8', dark: '#111315' } as const;
 
 const VALID: readonly string[] = ['system', 'light', 'dark'];
 const VALID_PALETTES: readonly string[] = PALETTES.map((p) => p.id);
@@ -91,39 +81,33 @@ export function savePalette(palette: Palette): void {
   }
 }
 
-function syncThemeColorMeta(theme: Theme, palette: Palette): void {
-  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
-  const colors = PALETTE_BG[palette];
-  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-    const own = (meta.getAttribute('media') ?? '').includes('dark') ? colors.dark : colors.light;
-    meta.setAttribute('content', theme === 'system' ? own : colors[theme]);
-  });
-}
-
 /**
- * 应用明暗主题到 <html data-theme>：
+ * 应用明暗主题到 <html data-theme> 并同步状态栏 meta[name="theme-color"]：
  * - 'system' 删除属性，交给 CSS 的 prefers-color-scheme 媒体查询；
  * - 'light' / 'dark' 显式设置，优先级高于媒体查询（iOS PWA standalone 手动切换靠它生效）。
  */
-export function applyTheme(theme: Theme, palette?: Palette): void {
+export function applyTheme(theme: Theme): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (theme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
-  syncThemeColorMeta(theme, palette ?? readPalette());
+  if (typeof document.querySelectorAll !== 'function') return;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    const own = (meta.getAttribute('media') ?? '').includes('dark') ? THEME_COLORS.dark : THEME_COLORS.light;
+    meta.setAttribute('content', theme === 'system' ? own : THEME_COLORS[theme]);
+  });
 }
 
 /**
- * 应用色系主题到 <html data-palette>：
+ * 应用色系主题到 <html data-palette>（只影响强调色）：
  * - DEFAULT_PALETTE（佛金）删除属性，由 :root 默认样式承载；
- * - 其余色系显式设置属性并同步更新状态栏 theme-color。
+ * - 其余色系显式设置属性。
  */
-export function applyPalette(palette: Palette, theme?: Theme): void {
+export function applyPalette(palette: Palette): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (palette === DEFAULT_PALETTE) root.removeAttribute('data-palette');
   else root.setAttribute('data-palette', palette);
-  syncThemeColorMeta(theme ?? readTheme(), palette);
 }
 
 /** 解析最终生效的明暗：'system' 借助 matchMedia，其余原样返回。供系统主题切换补正使用。 */

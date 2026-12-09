@@ -44,8 +44,8 @@ export function SettingsClient() {
     setTimeZoneInput(loadSettings().timeZone);
     const t = readTheme();
     const p = readPalette();
-    applyTheme(t, p);
-    applyPalette(p, t);
+    applyTheme(t);
+    applyPalette(p);
     setTheme(t);
     setPalette(p);
     setSystemDark(resolveTheme('system') === 'dark');
@@ -55,8 +55,8 @@ export function SettingsClient() {
     const sync = () => {
       const cur = readTheme();
       const curPalette = readPalette();
-      applyTheme(cur, curPalette);
-      applyPalette(curPalette, cur);
+      applyTheme(cur);
+      applyPalette(curPalette);
       void document.documentElement.offsetHeight;
       setTheme(cur);
       setPalette(curPalette);
@@ -93,14 +93,14 @@ export function SettingsClient() {
 
   const changeTheme = (t: Theme) => {
     saveTheme(t);
-    applyTheme(t, palette);
+    applyTheme(t);
     setTheme(t);
     setSystemDark(resolveTheme('system') === 'dark');
   };
 
   const changePalette = (p: Palette) => {
     savePalette(p);
-    applyPalette(p, theme);
+    applyPalette(p);
     setPalette(p);
   };
 

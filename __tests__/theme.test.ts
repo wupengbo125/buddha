@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { storageNamespace } from '@/lib/brand';
 import {
   DEFAULT_PALETTE,
-  PALETTE_BG,
   PALETTE_KEY,
   PALETTES,
+  THEME_COLORS,
   THEME_KEY,
   applyPalette,
   applyTheme,
@@ -57,8 +57,8 @@ let metas: ReturnType<typeof fakeMeta>[];
 beforeEach(() => {
   root = fakeRoot();
   metas = [
-    fakeMeta('(prefers-color-scheme: light)', PALETTE_BG.gold.light),
-    fakeMeta('(prefers-color-scheme: dark)', PALETTE_BG.gold.dark),
+    fakeMeta('(prefers-color-scheme: light)', THEME_COLORS.light),
+    fakeMeta('(prefers-color-scheme: dark)', THEME_COLORS.dark),
   ];
   stubWindow();
   vi.stubGlobal('document', {
@@ -160,15 +160,20 @@ describe('readPalette / savePalette', () => {
   });
 });
 
-describe('applyTheme · data-theme 设置与删除', () => {
-  it('light / dark 设 data-theme，system 删除', () => {
+describe('applyTheme · data-theme 与 theme-color 同步', () => {
+  it('light / dark 设 data-theme 并同步 meta，system 删除并恢复 media', () => {
     applyTheme('dark');
     expect(root.getAttribute('data-theme')).toBe('dark');
+    expect(metas.map((m) => m.getAttribute('content'))).toEqual([THEME_COLORS.dark, THEME_COLORS.dark]);
+
     applyTheme('light');
     expect(root.getAttribute('data-theme')).toBe('light');
+    expect(metas.map((m) => m.getAttribute('content'))).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+
     applyTheme('system');
     expect(root.hasAttribute('data-theme')).toBe(false);
     expect(root.getAttribute('data-theme')).toBeNull();
+    expect(metas.map((m) => m.getAttribute('content'))).toEqual([THEME_COLORS.light, THEME_COLORS.dark]);
   });
 
   it('system 在已有显式值后也能删除，回到媒体查询接管', () => {
@@ -178,23 +183,14 @@ describe('applyTheme · data-theme 设置与删除', () => {
   });
 });
 
-describe('applyPalette · data-palette 与 theme-color 同步', () => {
+describe('applyPalette · data-palette 设置与删除', () => {
   it('非默认色系设置 data-palette，默认 gold 删除属性', () => {
     applyPalette('cinnabar');
     expect(root.getAttribute('data-palette')).toBe('cinnabar');
+    applyPalette('mist');
+    expect(root.getAttribute('data-palette')).toBe('mist');
     applyPalette('gold');
     expect(root.hasAttribute('data-palette')).toBe(false);
-  });
-
-  it('切换色系与明暗模式时同步更新 meta[name="theme-color"]', () => {
-    applyPalette('mist', 'dark');
-    expect(metas.map((m) => m.getAttribute('content'))).toEqual([PALETTE_BG.mist.dark, PALETTE_BG.mist.dark]);
-
-    applyTheme('system', 'mist');
-    expect(metas.map((m) => m.getAttribute('content'))).toEqual([PALETTE_BG.mist.light, PALETTE_BG.mist.dark]);
-
-    applyPalette('sandal', 'light');
-    expect(metas.map((m) => m.getAttribute('content'))).toEqual([PALETTE_BG.sandal.light, PALETTE_BG.sandal.light]);
   });
 });
 
