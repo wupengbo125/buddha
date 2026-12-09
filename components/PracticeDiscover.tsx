@@ -169,10 +169,7 @@ function DiscoveryList() {
                 </div>
               </> : <>
                 <Link href={`/discover/practices/${encodeURIComponent(item.id)}`} className={styles.discoveryLink}>
-                  <div className={styles.discoveryHeading}>
-                    <h2 className={styles.contentTitle}>{item.name}</h2>
-                    <ArrowRight size={18} />
-                  </div>
+                  <h2 className={styles.contentTitle}>{item.name}</h2>
                   {item.description && <p className={`${styles.description} ${styles.descClamp}`}>{item.description}</p>}
                   <p className={styles.meta}>
                     {formatPracticeTarget(item)}
