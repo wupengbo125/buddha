@@ -4,7 +4,19 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { api } from '@/lib/api';
-import { applyTheme, readTheme, resolveTheme, saveTheme, type Theme } from '@/lib/theme';
+import {
+  DEFAULT_PALETTE,
+  PALETTES,
+  applyPalette,
+  applyTheme,
+  readPalette,
+  readTheme,
+  resolveTheme,
+  savePalette,
+  saveTheme,
+  type Palette,
+  type Theme,
+} from '@/lib/theme';
 import {
   CAPTION_MIN_MS,
   CAPTION_MAX_MS,
@@ -20,6 +32,7 @@ export function SettingsClient() {
   const router = useRouter();
   const [settings, setSettings] = useState<Settings>(defaultSettings());
   const [theme, setTheme] = useState<Theme>('system');
+  const [palette, setPalette] = useState<Palette>(DEFAULT_PALETTE);
   const [systemDark, setSystemDark] = useState(false);
   const [busy, setBusy] = useState(false);
   const [timeZoneInput, setTimeZoneInput] = useState('Asia/Shanghai');
@@ -30,17 +43,23 @@ export function SettingsClient() {
     setSettings(loadSettings());
     setTimeZoneInput(loadSettings().timeZone);
     const t = readTheme();
-    applyTheme(t);
+    const p = readPalette();
+    applyTheme(t, p);
+    applyPalette(p, t);
     setTheme(t);
+    setPalette(p);
     setSystemDark(resolveTheme('system') === 'dark');
 
     // 系统主题切换 / standalone 回到前台时重新应用：显式值不依赖 prefers-color-scheme，
     // system 模式下强制一次 reflow，补正 iOS PWA 里冻结的媒体查询。
     const sync = () => {
       const cur = readTheme();
-      applyTheme(cur);
+      const curPalette = readPalette();
+      applyTheme(cur, curPalette);
+      applyPalette(curPalette, cur);
       void document.documentElement.offsetHeight;
       setTheme(cur);
+      setPalette(curPalette);
       setSystemDark(resolveTheme('system') === 'dark');
     };
     const mq =
@@ -74,10 +93,18 @@ export function SettingsClient() {
 
   const changeTheme = (t: Theme) => {
     saveTheme(t);
-    applyTheme(t);
+    applyTheme(t, palette);
     setTheme(t);
     setSystemDark(resolveTheme('system') === 'dark');
   };
+
+  const changePalette = (p: Palette) => {
+    savePalette(p);
+    applyPalette(p, theme);
+    setPalette(p);
+  };
+
+  const effectiveDark = theme === 'dark' || (theme === 'system' && systemDark);
 
   const logout = async () => {
     setBusy(true);
@@ -145,6 +172,21 @@ export function SettingsClient() {
             ))}
           </div>
           {theme === 'system' && <p className="mt-3 text-xs text-muted">当前为{systemDark ? '深色' : '浅色'}</p>}
+          <p className="field-label mt-6">主题色</p>
+          <div className="palette-grid" role="group" aria-label="主题色">
+            {PALETTES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="palette-option"
+                onClick={() => changePalette(item.id)}
+                aria-pressed={palette === item.id}
+              >
+                <span className="palette-swatch" style={{ backgroundColor: effectiveDark ? item.dark : item.light }} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
       </section>
 
       <section className="section">

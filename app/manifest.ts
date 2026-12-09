@@ -13,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#fafbf9',
-    theme_color: '#fafbf9',
+    background_color: '#faf7f0',
+    theme_color: '#faf7f0',
     lang: 'zh-CN',
     // Next 的 Manifest 类型把 purpose 限成单值，规范允许空格分隔的 'any maskable'；
     // 做一次类型兜底保留运行时值，避免 typecheck 报错。
