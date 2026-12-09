@@ -1,5 +1,5 @@
 // Service Worker：整页离线可用。数据不缓存（走网络 + 页面自己的本地缓存）。
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `buddha-${VERSION}`;
 const PRECACHE = ['/', '/icon-192.png', '/icon-512.png', '/wooden-fish.wav', '/bowl-low.wav', '/lotus.png'];
 
@@ -25,6 +25,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // 数据永远走网络
+  if (req.headers.has('RSC') || req.headers.has('Next-Router-Prefetch') || url.searchParams.has('_rsc')) return;
 
   // 页面导航：网络优先（保证拿到最新版），断网才展开本地存的整页。
   if (req.mode === 'navigate') {
@@ -41,6 +42,11 @@ self.addEventListener('fetch', (event) => {
     })());
     return;
   }
+
+  // 仅对带 hash 的静态资源与图标/音频走本地优先，避免非静态请求被永久锁死。
+  const isStaticAsset = url.pathname.startsWith('/_next/static/')
+    || /\.(?:png|jpg|jpeg|webp|svg|ico|wav|mp3|woff2?)$/i.test(url.pathname);
+  if (!isStaticAsset) return;
 
   // JS/CSS/图片/声音：本地优先，没有再下载并存下（内容带 hash，不会变）。
   event.respondWith((async () => {
