@@ -168,12 +168,17 @@ function DiscoveryList() {
                   {item.favorited && <button type="button" disabled={Boolean(pendingIds[`${item.id}:favorite`])} className="icon-button" title="取消收藏" aria-label="取消收藏不可访问的内容" onClick={() => toggle(item, 'favorite')}><Bookmark size={18} fill="currentColor" /></button>}
                 </div>
               </> : <>
-                <Link href={`/discover/practices/${encodeURIComponent(item.id)}`} className={styles.discoveryHeading}>
-                  <h2 className={styles.contentTitle}>{item.name}</h2>
-                  <ArrowRight size={18} />
+                <Link href={`/discover/practices/${encodeURIComponent(item.id)}`} className={styles.discoveryLink}>
+                  <div className={styles.discoveryHeading}>
+                    <h2 className={styles.contentTitle}>{item.name}</h2>
+                    <ArrowRight size={18} />
+                  </div>
+                  {item.description && <p className={`${styles.description} ${styles.descClamp}`}>{item.description}</p>}
+                  <p className={styles.meta}>
+                    {formatPracticeTarget(item)}
+                    {item.prompts.length > 0 ? ` · ${item.prompts.length} 条弹幕` : ''}
+                  </p>
                 </Link>
-                {item.description && <p className={`${styles.description} ${styles.descClamp}`}>{item.description}</p>}
-                <p className={styles.meta}>{formatPracticeTarget(item)}</p>
                 <div className={styles.actions}>
                   <button type="button" disabled={Boolean(pendingIds[`${item.id}:like`])} className={`${styles.reaction} ${item.liked ? styles.selected : ''}`} title={item.liked ? '取消点赞' : '点赞'} aria-label={`${item.liked ? '取消点赞' : '点赞'}${item.name}，${item.likes} 个赞`} aria-pressed={item.liked} onClick={() => toggle(item, 'like')}>
                     <Heart size={18} fill={item.liked ? 'currentColor' : 'none'} />
