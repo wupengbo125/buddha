@@ -1,10 +1,8 @@
 import type { Config } from 'tailwindcss';
 
-// 禅意配色：宣纸底、墨色字、檀木/赭石单一强调色，金色极少量点缀，细发丝线。
-// 取 apple-design.md 的原则（低密度、大留白、UI 退让、字阶克制、44px 触控、scale(0.95) 按压），换色系。
-// 具体色值全部由 app/globals.css 的 CSS 变量提供（浅/深两套 + color-scheme），这里只引用变量：
-// 用 rgb(var(--c-x) / <alpha-value>) 形式，保证 bg-ink/75、bg-bg/95、border-accent/40 这类
-// 透明度修饰符在深色模式下依然生效；line 是带 alpha 的完整色，单独用 var() 即可。
+// 禅意青绿配色：浅青纸底、墨绿字、单一青绿强调色，极少量金色点缀，细发丝线。
+// 色值由 app/globals.css 的 CSS 变量提供（浅/深两套 + color-scheme），这里通过
+// rgb(var(--c-x) / <alpha-value>) 引用，保证透明度修饰符在深浅模式下均生效。
 const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   theme: {
@@ -24,6 +22,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif'],
+        serif: ['"Songti SC"', '"STSong"', '"Noto Serif CJK SC"', '"Source Han Serif SC"', '"SimSun"', 'serif'],
       },
     },
   },

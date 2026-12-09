@@ -6,7 +6,7 @@
 .heroKicker { font-size: 11px; letter-spacing: .16em; color: rgb(var(--c-accent)); margin: 0 0 4px; text-transform: uppercase; }
 .heroTitle { font-size: 21px; font-weight: 650; margin: 0 0 6px; letter-spacing: .01em; }
 .heroMeta { font-size: 12.5px; line-height: 1.6; color: rgb(var(--c-muted)); margin: 0; }
-.progressBar { height: 6px; border-radius: 6px; background: rgb(var(--c-line) / .55); overflow: hidden; }
+.progressBar { height: 6px; border-radius: 6px; background: var(--c-line); overflow: hidden; }
 .progressBar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, rgb(var(--c-accent) / .65), rgb(var(--c-accent))); transition: width .4s ease; }
 .progressRow { display: flex; justify-content: space-between; font-size: 11.5px; color: rgb(var(--c-muted)); font-variant-numeric: tabular-nums; margin: 8px 2px 4px; }
 .remain { font-size: 12px; color: rgb(var(--c-muted)); margin: 0 2px 18px; font-variant-numeric: tabular-nums; }
@@ -31,12 +31,14 @@
 .levelMeta { font-size: 10.5px; color: rgb(var(--c-muted)); margin: 0; font-variant-numeric: tabular-nums; }
 .stateIcon { color: rgb(var(--c-accent)); flex: none; }
 .lockIcon { color: rgb(var(--c-muted)); flex: none; }
-.overlay { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .42); display: grid; place-items: center; padding: 22px; backdrop-filter: blur(2px); }
-.celebration { position: relative; width: 100%; max-width: 360px; border-radius: 18px; overflow: hidden; background: rgb(var(--c-surface)); box-shadow: 0 24px 60px rgb(0 0 0 / .28); text-align: center; padding-bottom: 18px; }
+.overlay { position: fixed; inset: 0; z-index: 60; background: rgb(var(--c-scrim) / .45); display: grid; place-items: center; padding: 22px; backdrop-filter: blur(2px); animation: fadeIn 180ms ease-out; }
+.celebration { position: relative; width: 100%; max-width: 360px; border-radius: 18px; overflow: hidden; background: rgb(var(--c-surface)); box-shadow: 0 24px 60px rgb(var(--c-scrim) / .32); text-align: center; padding-bottom: 18px; animation: popIn 220ms cubic-bezier(.22, 1, .36, 1); }
 .celebrationImage { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.celebrationTitle { font-size: 22px; margin: 6px 0 8px; letter-spacing: .02em; }
+.celebrationTitle { font-family: var(--font-serif); font-size: 22px; margin: 6px 0 8px; letter-spacing: .02em; }
 .celebrationText { font-size: 12.5px; color: rgb(var(--c-muted)); margin: 0 0 16px; }
 .celebration :global(.primary-button) { margin: 0 18px; }
 .close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: none; background: rgb(0 0 0 / .35); color: #fff; }
 
 .rank { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 14px; color: rgb(var(--c-accent)); }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }

@@ -34,7 +34,14 @@ export function JourneyClient() {
     }
   }, [state.cleared]);
 
-  if (!stats) return <main className={`page ${styles.root}`}><div className="empty-state" role="status">正在载入...</div></main>;
+  useEffect(() => {
+    if (!celebrating) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setCelebrating(null); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [celebrating]);
+
+  if (!stats) return <main className={`page ${styles.root}`}><div className="empty-state loading-state" role="status"><img src="/wooden-fish.png" alt="" className="loading-fish" />正在载入</div></main>;
   const rank = journeyRank(stats.seconds);
   const clearedLevel = celebrating ? JOURNEY_LEVELS[celebrating - 1] : null;
   const progress = state.completed ? 100 : Math.min(100, (state.currentDone / Math.max(1, state.currentTarget)) * 100);
@@ -95,7 +102,7 @@ export function JourneyClient() {
           {JOURNEY_LEVELS.map((level, index) => {
             const done = index < state.cleared;
             const current = index === state.cleared && !state.completed;
-            return <li key={level.id} className={`${styles.level} ${done ? styles.done : ''} ${current ? styles.current : ''}`}>
+            return <li key={level.id} className={`${styles.level} ${done ? styles.done : current ? styles.current : styles.locked}`}>
               <span className={styles.levelIndex}>{String(level.id).padStart(2, '0')}</span>
               <img className={styles.levelThumb} src={level.image} alt="" loading="lazy" />
               <div className={styles.grow}>

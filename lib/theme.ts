@@ -8,6 +8,9 @@ export type Theme = 'system' | 'light' | 'dark';
 
 export const THEME_KEY = `${storageNamespace}:theme`;
 
+/** 浏览器状态栏颜色，与 globals.css 的 --c-bg 对应。 */
+export const THEME_COLORS = { light: '#fafbf9', dark: '#171d1a' } as const;
+
 const VALID: readonly string[] = ['system', 'light', 'dark'];
 
 export function isTheme(value: unknown): value is Theme {
@@ -45,6 +48,11 @@ export function applyTheme(theme: Theme): void {
   const root = document.documentElement;
   if (theme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
+  if (typeof document.querySelectorAll !== 'function') return;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    const own = (meta.getAttribute('media') ?? '').includes('dark') ? THEME_COLORS.dark : THEME_COLORS.light;
+    meta.setAttribute('content', theme === 'system' ? own : THEME_COLORS[theme]);
+  });
 }
 
 /** 解析最终生效的明暗：'system' 借助 matchMedia，其余原样返回。供系统主题切换补正使用。 */

@@ -6,7 +6,7 @@ import { siteName, siteSubtitle } from '@/lib/brand';
 
 /** 登录页：只有账号 / 密码表单与错误提示，无导航、无计数数据。 */
 export function LoginForm() {
-  const [username, setUsername] = useState('18592012523');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

@@ -2,7 +2,7 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { siteName, siteSubtitle } from '@/lib/brand';
-import { THEME_KEY } from '@/lib/theme';
+import { THEME_COLORS, THEME_KEY } from '@/lib/theme';
 import { RegisterSW } from '@/components/RegisterSW';
 
 export const metadata: Metadata = {
@@ -19,14 +19,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafbf9' },
-    { media: '(prefers-color-scheme: dark)', color: '#171d1a' },
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
   ],
 };
 
 // hydrate 前同步设好 <html data-theme>，刷新 / 冷启动不白闪；短小、无依赖、try/catch 兜底。
 // 显式 light/dark 会绕过 iOS PWA standalone 里不跟随系统的 prefers-color-scheme。
-const themeBootScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)}),r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t)}else{r.removeAttribute('data-theme')}}catch(e){}})();`;
+const themeBootScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)}),r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);var c=${JSON.stringify(THEME_COLORS)}[t];document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute('content',c)})}else{r.removeAttribute('data-theme')}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

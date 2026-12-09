@@ -8,11 +8,17 @@ import type { Practice } from '@/lib/practice-types';
 import { readCache, writeCache } from '@/lib/cache';
 import styles from './PracticePages.module.css';
 
-function durationLabel(seconds: number): string {
+export function durationLabel(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   return hours > 0 ? `${hours} 时 ${minutes} 分` : `${minutes} 分`;
+}
+
+export function formatPracticeTarget(practice: Pick<Practice, 'target' | 'targetKind' | 'targetSeconds'>): string {
+  return practice.targetKind === 'time'
+    ? durationLabel(practice.targetSeconds || practice.target)
+    : `${practice.target.toLocaleString()} 声`;
 }
 
 interface Wishlist { id: string; name: string; practiceIds: string[]; }
@@ -151,6 +157,28 @@ export function PracticeLibrary() {
   }, [revision]);
 
   useEffect(() => { try { setLastPracticeId(window.localStorage.getItem('buddha:last-practice') ?? ''); } catch {} }, []);
+
+  const modalOpen = Boolean(editor || menu || listMenu || adding || allListsOpen || listEditor || confirmation);
+  useEffect(() => {
+    if (!modalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || busy) return;
+      if (confirmation) setConfirmation(null);
+      else if (listEditor) setListEditor(null);
+      else if (adding) setAdding(null);
+      else if (allListsOpen) setAllListsOpen(false);
+      else if (listMenu) setListMenu(null);
+      else if (menu) setMenu(null);
+      else if (editor) setEditor(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modalOpen, busy, confirmation, listEditor, adding, allListsOpen, listMenu, menu, editor]);
 
   const activeListIds = activeList === 'all' ? null : new Set(wishlists.find((list) => list.id === activeList)?.practiceIds ?? []);
   const visible = activeListIds ? practices.filter((entry) => activeListIds.has(entry.id)) : practices;
@@ -398,7 +426,7 @@ export function PracticeLibrary() {
       {error && <div role="alert" className="error-message">{error}{needsLogin && <> <Link href="/login" className={styles.textLink}>登录</Link></>}<button type="button" className="icon-button" title="重新载入" aria-label="重新载入" disabled={busy} onClick={() => setRevision((value) => value + 1)}><RefreshCw size={17} /></button></div>}
       <p className={styles.notice} role="status" aria-live="polite">{notice}</p>
 
-      {editor && <section className={styles.editor} aria-labelledby="editor-title">
+      {editor && <><div className={styles.scrim} onClick={() => !busy && setEditor(null)} /><section className={styles.editor} role="dialog" aria-modal="true" aria-labelledby="editor-title">
         <div className={styles.sectionHeading}><h2 id="editor-title">{editor.id ? '编辑' : '新增'}发愿</h2><button type="button" className="icon-button" disabled={busy} title="关闭编辑" aria-label="关闭编辑" onClick={() => setEditor(null)}><X size={20} /></button></div>
         {error && <p role="alert" className="error-message">{error}</p>}
         <form onSubmit={save}>
@@ -425,7 +453,7 @@ export function PracticeLibrary() {
             <div><div className={styles.sectionHeading}><h3>弹幕</h3></div>
               <ol className={styles.editList}>{editor.prompts.map((prompt, index) => <li key={index} className={styles.editRow}>
                 <label className={styles.grow}><span className={styles.srOnly}>弹幕 {index + 1}</span><input className="field" value={prompt} onChange={(event) => setEditor({ ...editor, prompts: editor.prompts.map((value, position) => position === index ? event.target.value : value) })} /></label>
-                <div className={styles.orderButtons}><button type="button" className="icon-button" title={`上移提示 ${index + 1}`} aria-label={`上移提示 ${index + 1}`} disabled={index === 0} onClick={() => setEditor({ ...editor, prompts: moveEntry(editor.prompts, index, -1) })}><ArrowUp size={17} /></button><button type="button" className="icon-button" title={`下移提示 ${index + 1}`} aria-label={`下移提示 ${index + 1}`} disabled={index === editor.prompts.length - 1} onClick={() => setEditor({ ...editor, prompts: moveEntry(editor.prompts, index, 1) })}><ArrowDown size={17} /></button><button type="button" className="icon-button" title={`移除提示 ${index + 1}`} aria-label={`移除提示 ${index + 1}`} onClick={() => setEditor({ ...editor, prompts: editor.prompts.filter((_, position) => position !== index) })}><X size={17} /></button></div>
+                <div className={styles.orderButtons}><button type="button" className="icon-button" title={`上移弹幕 ${index + 1}`} aria-label={`上移弹幕 ${index + 1}`} disabled={index === 0} onClick={() => setEditor({ ...editor, prompts: moveEntry(editor.prompts, index, -1) })}><ArrowUp size={17} /></button><button type="button" className="icon-button" title={`下移弹幕 ${index + 1}`} aria-label={`下移弹幕 ${index + 1}`} disabled={index === editor.prompts.length - 1} onClick={() => setEditor({ ...editor, prompts: moveEntry(editor.prompts, index, 1) })}><ArrowDown size={17} /></button><button type="button" className="icon-button" title={`移除弹幕 ${index + 1}`} aria-label={`移除弹幕 ${index + 1}`} onClick={() => setEditor({ ...editor, prompts: editor.prompts.filter((_, position) => position !== index) })}><X size={17} /></button></div>
               </li>)}</ol>
               <button type="button" className="secondary-button" disabled={busy || editor.prompts.length >= 100} onClick={() => setEditor({ ...editor, prompts: [...editor.prompts, ''] })}><Plus size={16} />添加弹幕</button>
             </div>
@@ -434,11 +462,11 @@ export function PracticeLibrary() {
             <div className={styles.actions}><button type="submit" className="primary-button" disabled={!editor.name.trim()}><Save size={18} />{busy ? '正在保存...' : '保存'}</button><button type="button" className="secondary-button" onClick={() => setEditor(null)}>取消</button></div>
           </fieldset>
         </form>
-      </section>}
+      </section></>}
 
-      {confirmation && <div className={styles.confirmOverlay} onClick={() => !busy && setConfirmation(null)}><section className={styles.confirmation} onClick={(event) => event.stopPropagation()} aria-labelledby="confirmation-title"><h2 id="confirmation-title">{confirmation.action === 'delete' ? '删除' : confirmation.action === 'zero' ? '归零' : '再念一次'}「{confirmation.item.name}」？</h2><p>{confirmation.action === 'delete' ? '发愿将被删除。' : confirmation.action === 'zero' ? '今日与累计都会清零，进度条从头开始。' : '回到未完成，可以重新念一轮；今日与累计不清零。'}</p><div className={styles.actions}><button type="button" disabled={busy} className="secondary-button" onClick={() => setConfirmation(null)}>取消</button><button type="button" disabled={busy} className="primary-button" onClick={() => confirmation.action === 'delete' ? mutate(confirmation.item, 'delete') : confirmation.action === 'zero' ? zeroPractice(confirmation.item) : restartRound(confirmation.item)}>{confirmation.action === 'delete' ? <Trash2 size={17} /> : <RotateCcw size={17} />}{busy ? '正在处理...' : '确认'}</button></div></section></div>}
+      {confirmation && <div className={styles.confirmOverlay} onClick={() => !busy && setConfirmation(null)}><section className={styles.confirmation} role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} aria-labelledby="confirmation-title"><h2 id="confirmation-title">{confirmation.action === 'delete' ? '删除' : confirmation.action === 'zero' ? '归零' : '再念一次'}「{confirmation.item.name}」？</h2><p>{confirmation.action === 'delete' ? '发愿将被删除，无法恢复。' : confirmation.action === 'zero' ? '今日与累计都会清零，进度条从头开始。' : '回到未完成，可以重新念一轮；今日与累计不清零。'}</p><div className={styles.actions}><button type="button" disabled={busy} className="secondary-button" onClick={() => setConfirmation(null)}>取消</button><button type="button" disabled={busy} className={confirmation.action === 'delete' ? 'danger-button' : 'primary-button'} onClick={() => confirmation.action === 'delete' ? mutate(confirmation.item, 'delete') : confirmation.action === 'zero' ? zeroPractice(confirmation.item) : restartRound(confirmation.item)}>{confirmation.action === 'delete' ? <Trash2 size={17} /> : <RotateCcw size={17} />}{busy ? '正在处理...' : confirmation.action === 'delete' ? '删除' : '确认'}</button></div></section></div>}
 
-      {loading ? <p role="status" className="empty-state">正在载入...</p> : items.length === 0 && foldDone.length === 0 && !error ? <div className="empty-state"><p>{activeList === 'all' ? '暂无发愿' : '这个愿单里还没有发愿'}</p><button className="secondary-button" type="button" onClick={() => setEditor(makeEditor())}><Plus size={17} />新增发愿</button></div> : (
+      {loading ? <div role="status" className="empty-state loading-state"><img src="/wooden-fish.png" alt="" className="loading-fish" />正在载入</div> : items.length === 0 && foldDone.length === 0 && !error ? <div className="empty-state"><p>{activeList === 'all' ? '暂无发愿' : '这个愿单里还没有发愿'}</p><button className="secondary-button" type="button" onClick={() => setEditor(makeEditor())}><Plus size={17} />新增发愿</button></div> : (
         <>
           <ul className={styles.contentList}>{items.map(renderCard)}</ul>
         </>
@@ -461,11 +489,11 @@ export function PracticeLibrary() {
         <div className={styles.sheetGrab} />
         <p className={styles.sheetK}>可以做什么</p>
         <h2 className={styles.sheetTitle}>{menu.name}</h2>
-        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setEditor(makeEditor(menu)); setMenu(null); }}><Pencil size={18} />编辑<span className={styles.sheetHint}>名称 · 内容 · 提示</span></button>
+        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setEditor(makeEditor(menu)); setMenu(null); }}><Pencil size={18} />编辑<span className={styles.sheetHint}>名称 · 目标 · 弹幕</span></button>
         <button type="button" className={styles.sheetRow} disabled={busy || menuIndex <= 0} onClick={() => { void movePractice(menu, -1); setMenu(null); }}><ArrowUp size={18} />上移<span className={styles.sheetHint}>往列表上面挪一位</span></button>
         <button type="button" className={styles.sheetRow} disabled={busy || menuIndex < 0 || menuIndex >= practices.length - 1} onClick={() => { void movePractice(menu, 1); setMenu(null); }}><ArrowDown size={18} />下移<span className={styles.sheetHint}>往列表下面挪一位</span></button>
-        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { mutate(menu, 'copy'); setMenu(null); }}><Copy size={18} />复制<span className={styles.sheetHint}>含提示与目标</span></button>
-        {menu.visibility === 'public' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { share(menu); setMenu(null); }}><Share2 size={18} />复制分享链接<span className={styles.sheetHint}>复制链接</span></button>}
+        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { mutate(menu, 'copy'); setMenu(null); }}><Copy size={18} />复制<span className={styles.sheetHint}>含弹幕与目标</span></button>
+        {menu.visibility === 'public' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { share(menu); setMenu(null); }}><Share2 size={18} />复制分享链接</button>}
         <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setAdding(menu); setMenu(null); }}><Bookmark size={18} />加入愿单<span className={styles.sheetHint}>可多选</span></button>
         {activeList !== 'all' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { const list = wishlists.find((entry) => entry.id === activeList); if (list) void toggleMembership(menu, list.id); setMenu(null); }}><Bookmark size={18} />移出当前愿单<span className={styles.sheetHint}>{wishlists.find((entry) => entry.id === activeList)?.name}</span></button>}
         {menu.roundDone && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'restart' }); setMenu(null); }}><RotateCcw size={18} />再念一次<span className={styles.sheetHint}>回到未完成</span></button>}

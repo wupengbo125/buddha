@@ -224,7 +224,9 @@ export function ChantClient() {
         </button>
       </header>
 
-      {loading ? <div className="empty-state" role="status">正在载入...</div> : !selected ? (
+      {(error || syncError) && <div className="chant-notice"><p className="error-message" role="alert">{error || syncError}</p></div>}
+
+      {loading ? <div className="empty-state loading-state" role="status"><img src="/wooden-fish.png" alt="" className="loading-fish" />正在载入</div> : !selected ? (
         <div className="empty-state">
           <div className="fish-stage"><WoodenFish disabled onTap={() => undefined} /></div>
           <h1 className="page-title text-ink">从一个发愿开始</h1>
@@ -268,7 +270,6 @@ export function ChantClient() {
           </div>
         </>
       )}
-      {(error || syncError) && <p className="error-message" role="alert">{error || syncError}</p>}
     </main>
   );
 }
