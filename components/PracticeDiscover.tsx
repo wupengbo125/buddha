@@ -142,8 +142,14 @@ function DiscoveryList() {
       )}
       <p className={styles.notice} role="status" aria-live="polite">{notice}</p>
       {loading ? (
-        <div className="empty-state loading-state" role="status">
-          <img src="/wooden-fish.png" alt="" className="loading-fish" />正在载入
+        <div className="skeleton-list" role="status" aria-label="正在载入">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="skeleton-card">
+              <div className="skeleton-bar" style={{ width: '52%', height: 18 }} />
+              <div className="skeleton-bar" style={{ width: '82%', height: 12 }} />
+              <div className="skeleton-bar" style={{ width: '28%', height: 11 }} />
+            </div>
+          ))}
         </div>
       ) : error && items.length === 0 ? null : items.length === 0 ? (
         <div className="empty-state">

@@ -22,8 +22,9 @@
 .actions > :global(.secondary-button) { margin-right: 4px; }
 
 .contentList { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
-.contentRow { position: relative; padding: 15px 16px 14px; border: 1px solid var(--c-line); border-radius: 14px; background: rgb(var(--c-surface) / .55); transition: border-color .2s ease, background .2s ease; }
-.contentRow:hover { border-color: rgb(var(--c-accent) / .3); background: rgb(var(--c-surface) / .8); }
+.contentRow { position: relative; padding: 15px 16px 14px; border: 1px solid var(--c-line); border-radius: 14px; background: rgb(var(--c-surface) / .65); transition: border-color .2s ease, background .2s ease, transform .14s ease; }
+.contentRow:hover { border-color: rgb(var(--c-accent) / .32); background: rgb(var(--c-surface)); }
+.contentRow:active { transform: scale(.99); }
 .runningRow { border-color: rgb(var(--c-accent) / .45); background: linear-gradient(110deg, rgb(var(--c-accent-soft) / .7), rgb(var(--c-surface) / .5) 62%); }
 .rowTitleLine { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .publicBadge { flex: none; width: 17px; height: 17px; border-radius: 9px; display: grid; place-items: center; font-size: 10px; font-weight: 700; line-height: 1; color: rgb(var(--c-accent)); border: 1px solid rgb(var(--c-accent) / .45); background: rgb(var(--c-accent) / .08); }

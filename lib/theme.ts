@@ -9,7 +9,7 @@ export type Theme = 'system' | 'light' | 'dark';
 export const THEME_KEY = `${storageNamespace}:theme`;
 
 /** 浏览器状态栏颜色，与 globals.css 的 --c-bg 对应。 */
-export const THEME_COLORS = { light: '#fafbf9', dark: '#171d1a' } as const;
+export const THEME_COLORS = { light: '#f8f7f4', dark: '#121211' } as const;
 
 const VALID: readonly string[] = ['system', 'light', 'dark'];
 

@@ -41,7 +41,26 @@ export function JourneyClient() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [celebrating]);
 
-  if (!stats) return <main className={`page ${styles.root}`}><div className="empty-state loading-state" role="status"><img src="/wooden-fish.png" alt="" className="loading-fish" />正在载入</div></main>;
+  if (!stats) {
+    return (
+      <main className={`page ${styles.root}`} role="status" aria-label="正在载入">
+        <header className="page-header">
+          <div><p className="eyebrow">修行里程</p><h1 className="page-title">西游取经</h1></div>
+        </header>
+        <div className="skeleton-list">
+          <div className="skeleton-card" style={{ gap: 14 }}>
+            <div className="skeleton-bar" style={{ width: '100%', height: 180, borderRadius: 10 }} />
+            <div className="skeleton-bar" style={{ width: '42%', height: 18 }} />
+            <div className="skeleton-bar" style={{ width: '76%', height: 12 }} />
+          </div>
+          <div className="skeleton-card">
+            <div className="skeleton-bar" style={{ width: '60%', height: 14 }} />
+            <div className="skeleton-bar" style={{ width: '100%', height: 12 }} />
+          </div>
+        </div>
+      </main>
+    );
+  }
   const rank = journeyRank(stats.seconds);
   const clearedLevel = celebrating ? JOURNEY_LEVELS[celebrating - 1] : null;
   const progress = state.completed ? 100 : Math.min(100, (state.currentDone / Math.max(1, state.currentTarget)) * 100);

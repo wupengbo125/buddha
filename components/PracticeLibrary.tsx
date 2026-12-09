@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Bookmark, Check, ChevronDown, ChevronRight, ChevronUp, Copy, EllipsisVertical, Pencil, Plus, RefreshCw, RotateCcw, Save, Share2, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bookmark, ChevronDown, ChevronUp, Copy, EllipsisVertical, Pencil, Plus, RefreshCw, RotateCcw, Share2, Trash2 } from 'lucide-react';
 import type { Practice } from '@/lib/practice-types';
 import { readCache, writeCache } from '@/lib/cache';
+import { makePracticeEditor, PracticeEditor, type PracticeEditorDraft } from './PracticeEditor';
+import { WishlistSection, WishlistSheets, type Wishlist } from './WishlistSheets';
 import styles from './PracticePages.module.css';
 
 export function durationLabel(seconds: number): string {
@@ -21,44 +23,7 @@ export function formatPracticeTarget(practice: Pick<Practice, 'target' | 'target
     : `${practice.target.toLocaleString()} 声`;
 }
 
-interface Wishlist { id: string; name: string; practiceIds: string[]; }
-
 const visibilityLabels = { private: '私有', pending: '待审核', public: '已公开', rejected: '审核未通过' };
-
-interface Editor {
-  id?: string;
-  name: string;
-  description: string;
-  target: string;
-  targetKind: 'count' | 'time';
-  minutes: string;
-  idle: string;
-  min: string;
-  prompts: string[];
-}
-
-function makeEditor(item?: Practice): Editor {
-  return {
-    id: item?.id,
-    name: item?.name ?? '',
-    description: item?.description ?? '',
-    target: item ? String(item.target) : '10000',
-    targetKind: item ? (item.targetKind === 'time' ? 'time' : 'count') : 'time',
-    minutes: item?.targetSeconds ? String(Math.round(item.targetSeconds / 60)) : '60',
-    idle: String(item?.idleSeconds || 20),
-    min: !item ? '5' : item.targetKind === 'time'
-      ? String(Math.round((item.minSeconds || 300) / 60))
-      : String(item.minSeconds || 100),
-    prompts: item ? [...item.prompts] : [],
-  };
-}
-
-function moveEntry<Value>(entries: Value[], index: number, direction: number): Value[] {
-  const next = [...entries];
-  const [entry] = next.splice(index, 1);
-  next.splice(index + direction, 0, entry);
-  return next;
-}
 
 export class PracticeRequestError extends Error {
   constructor(message: string, public status: number) {
@@ -82,14 +47,6 @@ export async function practiceRequest<Result>(path: string, method = 'GET', body
   return data as Result;
 }
 
-// 愿单封面：按名字固定取一个低饱和水墨渐变，同一个愿单每次颜色一致。
-const COVERS = ['coverMoss', 'coverPine', 'coverClay', 'coverSlate', 'coverSand', 'coverInk'];
-function coverOf(name: string): string {
-  let hash = 0;
-  for (let index = 0; index < name.length; index += 1) hash = (hash * 31 + name.charCodeAt(index)) % 997;
-  return COVERS[hash % COVERS.length];
-}
-
 export function PracticeLibrary() {
   const router = useRouter();
   const [practices, setPractices] = useState<Practice[]>([]);
@@ -104,7 +61,7 @@ export function PracticeLibrary() {
   const [notice, setNotice] = useState('');
   const [revision, setRevision] = useState(0);
   const [lastPracticeId, setLastPracticeId] = useState('');
-  const [editor, setEditor] = useState<Editor | null>(null);
+  const [editor, setEditor] = useState<PracticeEditorDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState<{ item: Practice; action: 'delete' | 'restart' | 'zero' } | null>(null);
   const [menu, setMenu] = useState<Practice | null>(null);
@@ -118,14 +75,12 @@ export function PracticeLibrary() {
   }
 
   const loadedRef = useRef(false);
-  // 每次数据变化写回本地显示缓存：改完发愿直接关掉，下次打开也是新的。
   useEffect(() => { if (loadedRef.current) writeCache('practices', { practices, wishlists }); }, [practices, wishlists]);
 
   useEffect(() => {
     const controller = new AbortController();
     setError('');
     setNeedsLogin(false);
-    // 本地有缓存就先画出来，后台再校对；没有才转圈。
     const cached = readCache<{ practices: Practice[]; wishlists: Wishlist[] }>('practices');
     if (cached) {
       setPractices(cached.practices);
@@ -145,7 +100,7 @@ export function PracticeLibrary() {
         setPractices(owned);
         const editId = new URLSearchParams(window.location.search).get('edit');
         const selected = owned.find((item) => item.id === editId);
-        if (selected) setEditor(makeEditor(selected));
+        if (selected) setEditor(makePracticeEditor(selected));
       })
       .catch((failure: unknown) => {
         if (!controller.signal.aborted) showError(failure);
@@ -185,11 +140,11 @@ export function PracticeLibrary() {
   const foldDone = visible.filter((entry) => Boolean(entry.roundDone));
   const items = visible.filter((entry) => !entry.roundDone);
   const editingItem = editor?.id ? practices.find((entry) => entry.id === editor.id) : undefined;
+  const menuIndex = menu ? practices.findIndex((entry) => entry.id === menu.id) : -1;
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (!editor || busy) return;
-    // 保存前先自己查一遍，直接说是哪一项不对，别等接口回一句「输入无效」。
     const problem = !editor.name.trim() ? '名称不能为空'
       : editor.targetKind === 'count' && !(Number(editor.target) >= 1) ? '目标次数必须是大于 0 的整数'
       : editor.targetKind === 'time' && !(Number(editor.minutes) >= 1) ? '目标时长（分钟）必须大于 0'
@@ -236,7 +191,7 @@ export function PracticeLibrary() {
         setNotice('已删除发愿');
       } else {
         setPractices((previous) => action === 'copy' ? [...previous, result] : previous.map((entry) => entry.id === result.id ? result : entry));
-        if (action === 'copy') setEditor(makeEditor(result));
+        if (action === 'copy') setEditor(makePracticeEditor(result));
         setNotice(action === 'copy' ? '已复制' : `${result.name} · ${visibilityLabels[result.visibility]}`);
         if (result.visibility === 'rejected') setError('审核未通过，修改内容后可重新提交。');
       }
@@ -264,6 +219,22 @@ export function PracticeLibrary() {
     }
   }
 
+  async function zeroPractice(item: Practice) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await practiceRequest(`/api/practices/${encodeURIComponent(item.id)}`, 'POST', { action: 'zero' });
+      setPractices((previous) => previous.map((entry) => entry.id === item.id ? { ...entry, personal_total: 0, today_total: 0, roundDone: false, roundsDone: 0 } : entry));
+      setNotice('已归零：今日与累计清零');
+      setConfirmation(null);
+    } catch (failure) {
+      showError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function startPractice(practice: Practice) {
     if (busy) return;
     setBusy(true);
@@ -279,7 +250,6 @@ export function PracticeLibrary() {
     }
   }
 
-  // 上移/下移：服务端交换序号，本地同步交换数组顺序（列表顺序就是显示顺序）。
   async function movePractice(item: Practice, direction: number) {
     if (busy) return;
     setBusy(true);
@@ -303,8 +273,6 @@ export function PracticeLibrary() {
     }
   }
 
-  const menuIndex = menu ? practices.findIndex((entry) => entry.id === menu.id) : -1;
-
   async function share(item: Practice) {
     setError('');
     try {
@@ -312,22 +280,6 @@ export function PracticeLibrary() {
       setNotice('分享链接已复制');
     } catch {
       setError('无法复制链接，请稍后重试。');
-    }
-  }
-
-  async function zeroPractice(item: Practice) {
-    if (busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      await practiceRequest(`/api/practices/${encodeURIComponent(item.id)}`, 'POST', { action: 'zero' });
-      setPractices((previous) => previous.map((entry) => entry.id === item.id ? { ...entry, personal_total: 0, today_total: 0, roundDone: false, roundsDone: 0 } : entry));
-      setNotice('已归零：今日与累计清零');
-      setConfirmation(null);
-    } catch (failure) {
-      showError(failure);
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -344,6 +296,24 @@ export function PracticeLibrary() {
       setActiveList(saved.id);
       setNotice(listEditor.id ? '愿单已改名' : `已新建愿单「${name}」`);
       setListEditor(null);
+    } catch (failure) {
+      showError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteList(id: string) {
+    if (busy) return;
+    setListMenu(null);
+    setBusy(true);
+    setError('');
+    try {
+      await practiceRequest(`/api/wishlists/${encodeURIComponent(id)}`, 'DELETE');
+      setWishlists((previous) => previous.filter((entry) => entry.id !== id));
+      if (activeList === id) setActiveList('all');
+      setListEditor(null);
+      setNotice('愿单已删除');
     } catch (failure) {
       showError(failure);
     } finally {
@@ -371,8 +341,6 @@ export function PracticeLibrary() {
   }
 
   const isRunning = (item: Practice) => item.id === lastPracticeId;
-
-  // 本轮进度：累计里已完成的轮数要先扣掉，否则「再念一次」后进度条一直满着。
   const progressOf = (item: Practice) => {
     const target = item.targetKind === 'time' ? Math.max(1, item.targetSeconds) : Math.max(1, item.target);
     const done = (item.personal_total ?? 0) - (item.roundsDone ?? 0) * target;
@@ -383,14 +351,25 @@ export function PracticeLibrary() {
     <li className={`${styles.contentRow} ${isRunning(item) ? styles.runningRow : ''}`} key={item.id}>
       <div className={styles.rowHeading}>
         <button type="button" className={styles.rowMain} disabled={busy} onClick={() => startPractice(item)}>
-          <div className={styles.rowTitleLine}><h2 className={styles.contentTitle}>{item.name}</h2>{item.visibility === 'public' && <span className={styles.publicBadge} title="已公开到广场" aria-label="已公开">P</span>}</div>
-          <p className={`${styles.rowMeta} ${isRunning(item) ? styles.rowMetaRunning : ''}`}>{item.targetKind === 'time' ? `今日 ${durationLabel(item.today_total ?? 0)} · 累计 ${durationLabel(item.personal_total ?? 0)} · 目标 ${durationLabel(item.targetSeconds)}` : `今日 ${(item.today_total ?? 0).toLocaleString()} · 累计 ${(item.personal_total ?? 0).toLocaleString()} · 目标 ${item.target.toLocaleString()}`}</p>
+          <div className={styles.rowTitleLine}>
+            <h2 className={styles.contentTitle}>{item.name}</h2>
+            {item.visibility === 'public' && <span className={styles.publicBadge} title="已公开到广场" aria-label="已公开">P</span>}
+          </div>
+          <p className={`${styles.rowMeta} ${isRunning(item) ? styles.rowMetaRunning : ''}`}>
+            {item.targetKind === 'time'
+              ? `今日 ${durationLabel(item.today_total ?? 0)} · 累计 ${durationLabel(item.personal_total ?? 0)} · 目标 ${durationLabel(item.targetSeconds)}`
+              : `今日 ${(item.today_total ?? 0).toLocaleString()} · 累计 ${(item.personal_total ?? 0).toLocaleString()} · 目标 ${item.target.toLocaleString()}`}
+          </p>
         </button>
         <div className={styles.cardButtons}>
-          <button type="button" className={styles.more} title={`${item.name} 的更多操作`} aria-label={`${item.name} 的更多操作`} aria-haspopup="dialog" aria-expanded={menu?.id === item.id} disabled={busy} onClick={() => { setMenu(item); setConfirmation(null); }}><EllipsisVertical size={18} /></button>
+          <button type="button" className={styles.more} title={`${item.name} 的更多操作`} aria-label={`${item.name} 的更多操作`} aria-haspopup="dialog" aria-expanded={menu?.id === item.id} disabled={busy} onClick={() => { setMenu(item); setConfirmation(null); }}>
+            <EllipsisVertical size={18} />
+          </button>
         </div>
       </div>
-      <div className={styles.rowProgress} data-done={item.roundDone ? 'true' : 'false'} aria-hidden="true"><i style={{ width: `${progressOf(item)}%` }} /></div>
+      <div className={styles.rowProgress} data-done={item.roundDone ? 'true' : 'false'} aria-hidden="true">
+        <i style={{ width: `${progressOf(item)}%` }} />
+      </div>
     </li>
   );
 
@@ -398,148 +377,150 @@ export function PracticeLibrary() {
     <main className={`page ${styles.root}`}>
       <header className="page-header">
         <div><p className="eyebrow">我的内容</p><h1 className="page-title">我的发愿</h1></div>
-        <button type="button" className="icon-button bg-accent-soft text-accent" title="新增发愿" aria-label="新增发愿" disabled={loading || busy} onClick={() => { setEditor(makeEditor()); setError(''); setConfirmation(null); }}><Plus size={22} /></button>
+        <button type="button" className="icon-button bg-accent-soft text-accent" title="新增发愿" aria-label="新增发愿" disabled={loading || busy} onClick={() => { setEditor(makePracticeEditor()); setError(''); setConfirmation(null); }}>
+          <Plus size={22} />
+        </button>
       </header>
-      {!loading && practices.length > 0 && <p className={styles.summary}><b>{practices.length}</b>个发愿 · 今日念 {practices.reduce((sum, item) => sum + (item.targetKind === 'count' ? (item.today_total ?? 0) : 0), 0).toLocaleString()} 声</p>}
+      {!loading && practices.length > 0 && (
+        <p className={styles.summary}>
+          <b>{practices.length}</b>个发愿 · 今日念 {practices.reduce((sum, item) => sum + (item.targetKind === 'count' ? (item.today_total ?? 0) : 0), 0).toLocaleString()} 声
+        </p>
+      )}
 
-      <div className={styles.coverBar}>
-        <button type="button" className={styles.allChip} aria-pressed={activeList === 'all'} disabled={busy} onClick={() => setActiveList('all')}>全部发愿 <span>{practices.length}</span></button>
-        <button type="button" className={styles.allEntry} disabled={busy} onClick={() => { setListQuery(''); setAllListsOpen(true); }}>全部愿单 <span>{wishlists.length}</span><ChevronRight size={14} /></button>
-      </div>
-      <div className={styles.coverRow} role="group" aria-label="愿单">
-        {wishlists.map((list) => (
-          <button key={list.id} type="button" className={`${styles.coverCard} ${styles[coverOf(list.name)]}`} aria-pressed={activeList === list.id} disabled={busy} onClick={() => setActiveList(list.id)}>
-            {activeList === list.id && <span className={styles.coverCheck}><Check size={13} /></span>}
-            <b>{list.name}</b>
-            <span className={styles.coverCount}>{list.practiceIds.length} 个</span>
+      <WishlistSection
+        practicesCount={practices.length}
+        wishlists={wishlists}
+        activeList={activeList}
+        busy={busy}
+        onSelectList={setActiveList}
+        onOpenAllLists={() => { setListQuery(''); setAllListsOpen(true); }}
+        onOpenListMenu={setListMenu}
+      />
+
+      {error && (
+        <div role="alert" className="error-message">
+          {error}
+          {needsLogin && <> <Link href="/login" className={styles.textLink}>登录</Link></>}
+          <button type="button" className="icon-button" title="重新载入" aria-label="重新载入" disabled={busy} onClick={() => setRevision((value) => value + 1)}>
+            <RefreshCw size={17} />
           </button>
-        ))}
-      </div>
-      {activeList !== 'all' && (() => {
-        const list = wishlists.find((entry) => entry.id === activeList);
-        if (!list) return null;
-        return <div className={styles.listTools}><span><b>{list.name}</b><i>{list.practiceIds.length} 个发愿</i></span>
-          <button type="button" className="icon-button" title="愿单操作" aria-label={`${list.name} 的愿单操作`} disabled={busy} onClick={() => setListMenu(list)}><EllipsisVertical size={18} /></button>
-        </div>;
-      })()}
-
-      {error && <div role="alert" className="error-message">{error}{needsLogin && <> <Link href="/login" className={styles.textLink}>登录</Link></>}<button type="button" className="icon-button" title="重新载入" aria-label="重新载入" disabled={busy} onClick={() => setRevision((value) => value + 1)}><RefreshCw size={17} /></button></div>}
+        </div>
+      )}
       <p className={styles.notice} role="status" aria-live="polite">{notice}</p>
 
-      {editor && <><div className={styles.scrim} onClick={() => !busy && setEditor(null)} /><section className={styles.editor} role="dialog" aria-modal="true" aria-labelledby="editor-title">
-        <div className={styles.sectionHeading}><h2 id="editor-title">{editor.id ? '编辑' : '新增'}发愿</h2><button type="button" className="icon-button" disabled={busy} title="关闭编辑" aria-label="关闭编辑" onClick={() => setEditor(null)}><X size={20} /></button></div>
-        {error && <p role="alert" className="error-message">{error}</p>}
-        <form onSubmit={save}>
-          <fieldset disabled={busy} className={styles.fields}>
-            <label className={styles.label} htmlFor="practice-name">名称（必填）<input id="practice-name" className="field" required value={editor.name} onChange={(event) => setEditor({ ...editor, name: event.target.value })} /></label>
-            <label className={styles.label} htmlFor="practice-description">简介<textarea id="practice-description" className="field" rows={2} value={editor.description} onChange={(event) => setEditor({ ...editor, description: event.target.value })} /></label>
-            <div className={styles.typeRow} role="group" aria-label="目标类型">
-              <button type="button" className={`${styles.typeButton} ${editor.targetKind === 'time' ? styles.typeActive : ''}`} onClick={() => setEditor({ ...editor, targetKind: 'time', min: editor.min === '100' ? '5' : editor.min })}>时长</button>
-              <button type="button" className={`${styles.typeButton} ${editor.targetKind === 'count' ? styles.typeActive : ''}`} onClick={() => setEditor({ ...editor, targetKind: 'count', min: editor.min === '5' ? '100' : editor.min })}>次数</button>
-            </div>
-            {editor.targetKind === 'count'
-              ? <div className={styles.timeFields}>
-                  <label className={styles.label} htmlFor="practice-target">目标次数（必填）<input id="practice-target" className="field" type="number" min="1" step="1" required inputMode="numeric" value={editor.target} onChange={(event) => setEditor({ ...editor, target: event.target.value })} /></label>
-                  <label className={styles.label} htmlFor="practice-idle-count">超时（秒）<input id="practice-idle-count" className="field" type="number" min="1" max="60" step="1" required inputMode="numeric" value={editor.idle} onChange={(event) => setEditor({ ...editor, idle: event.target.value })} /></label>
-                  <label className={styles.label} htmlFor="practice-min-count">最少坚持（声）<input id="practice-min-count" className="field" type="number" min="1" max="10000" step="1" required inputMode="numeric" value={editor.min} onChange={(event) => setEditor({ ...editor, min: event.target.value })} /></label>
-                  <p className={styles.meta}>超过这么久没有敲击，就认为人不在，本次累计作废、停止计数；再敲一下重新开始。本地攒满「最少坚持」之后，每满这么多声才上报一次；没攒满就离开，本地数据直接作废。</p>
-                </div>
-              : <div className={styles.timeFields}>
-                  <label className={styles.label} htmlFor="practice-minutes">目标时长（分钟）<input id="practice-minutes" className="field" type="number" min="1" max="10080" step="1" required inputMode="numeric" value={editor.minutes} onChange={(event) => setEditor({ ...editor, minutes: event.target.value })} /></label>
-                  <label className={styles.label} htmlFor="practice-idle">超时时长（秒）<input id="practice-idle" className="field" type="number" min="1" max="60" step="1" required inputMode="numeric" value={editor.idle} onChange={(event) => setEditor({ ...editor, idle: event.target.value })} /></label>
-                  <label className={styles.label} htmlFor="practice-min">最少坚持（分钟）<input id="practice-min" className="field" type="number" min="1" max="600" step="1" inputMode="numeric" value={editor.min} onChange={(event) => setEditor({ ...editor, min: event.target.value })} /></label>
-                  <p className={styles.meta}>超过这么久没有敲击，就认为人不在，本次累计作废、停止计时；再敲一下重新开始。本地攒满「最少坚持」之后，每满一分钟才上报一次；没攒满就离开，本地数据直接作废。</p>
-                </div>}
-            <div><div className={styles.sectionHeading}><h3>弹幕</h3></div>
-              <ol className={styles.editList}>{editor.prompts.map((prompt, index) => <li key={index} className={styles.editRow}>
-                <label className={styles.grow}><span className={styles.srOnly}>弹幕 {index + 1}</span><input className="field" value={prompt} onChange={(event) => setEditor({ ...editor, prompts: editor.prompts.map((value, position) => position === index ? event.target.value : value) })} /></label>
-                <div className={styles.orderButtons}><button type="button" className="icon-button" title={`上移弹幕 ${index + 1}`} aria-label={`上移弹幕 ${index + 1}`} disabled={index === 0} onClick={() => setEditor({ ...editor, prompts: moveEntry(editor.prompts, index, -1) })}><ArrowUp size={17} /></button><button type="button" className="icon-button" title={`下移弹幕 ${index + 1}`} aria-label={`下移弹幕 ${index + 1}`} disabled={index === editor.prompts.length - 1} onClick={() => setEditor({ ...editor, prompts: moveEntry(editor.prompts, index, 1) })}><ArrowDown size={17} /></button><button type="button" className="icon-button" title={`移除弹幕 ${index + 1}`} aria-label={`移除弹幕 ${index + 1}`} onClick={() => setEditor({ ...editor, prompts: editor.prompts.filter((_, position) => position !== index) })}><X size={17} /></button></div>
-              </li>)}</ol>
-              <button type="button" className="secondary-button" disabled={busy || editor.prompts.length >= 100} onClick={() => setEditor({ ...editor, prompts: [...editor.prompts, ''] })}><Plus size={16} />添加弹幕</button>
-            </div>
-            {editingItem && <div className={styles.pubRow}><div className={styles.grow}><p className={styles.pubTitle}>公开到广场</p><p className={styles.meta}>{editingItem.visibility === 'rejected' ? '上次审核未通过，改完再打开这里重新送审' : editingItem.visibility === 'pending' ? '正在审核，关掉就是撤回' : editingItem.visibility === 'public' ? '同修能在广场看到这一页' : '打开后送审，通过就在广场出现'}</p></div>
-              <button type="button" className={styles.switch} data-status={editingItem.visibility} role="switch" aria-checked={editingItem.visibility === 'public' || editingItem.visibility === 'pending'} aria-label={`${editingItem.name} 是否公开到广场`} disabled={busy} onClick={() => mutate(editingItem, editingItem.visibility === 'public' || editingItem.visibility === 'pending' ? 'unpublish' : 'publish')}><i /></button></div>}
-            <div className={styles.actions}><button type="submit" className="primary-button" disabled={!editor.name.trim()}><Save size={18} />{busy ? '正在保存...' : '保存'}</button><button type="button" className="secondary-button" onClick={() => setEditor(null)}>取消</button></div>
-          </fieldset>
-        </form>
-      </section></>}
-
-      {confirmation && <div className={styles.confirmOverlay} onClick={() => !busy && setConfirmation(null)}><section className={styles.confirmation} role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} aria-labelledby="confirmation-title"><h2 id="confirmation-title">{confirmation.action === 'delete' ? '删除' : confirmation.action === 'zero' ? '归零' : '再念一次'}「{confirmation.item.name}」？</h2><p>{confirmation.action === 'delete' ? '发愿将被删除，无法恢复。' : confirmation.action === 'zero' ? '今日与累计都会清零，进度条从头开始。' : '回到未完成，可以重新念一轮；今日与累计不清零。'}</p><div className={styles.actions}><button type="button" disabled={busy} className="secondary-button" onClick={() => setConfirmation(null)}>取消</button><button type="button" disabled={busy} className={confirmation.action === 'delete' ? 'danger-button' : 'primary-button'} onClick={() => confirmation.action === 'delete' ? mutate(confirmation.item, 'delete') : confirmation.action === 'zero' ? zeroPractice(confirmation.item) : restartRound(confirmation.item)}>{confirmation.action === 'delete' ? <Trash2 size={17} /> : <RotateCcw size={17} />}{busy ? '正在处理...' : confirmation.action === 'delete' ? '删除' : '确认'}</button></div></section></div>}
-
-      {loading ? <div role="status" className="empty-state loading-state"><img src="/wooden-fish.png" alt="" className="loading-fish" />正在载入</div> : items.length === 0 && foldDone.length === 0 && !error ? <div className="empty-state"><p>{activeList === 'all' ? '暂无发愿' : '这个愿单里还没有发愿'}</p><button className="secondary-button" type="button" onClick={() => setEditor(makeEditor())}><Plus size={17} />新增发愿</button></div> : (
-        <>
-          <ul className={styles.contentList}>{items.map(renderCard)}</ul>
-        </>
+      {editor && (
+        <PracticeEditor
+          editor={editor}
+          editingItem={editingItem}
+          busy={busy}
+          error={error}
+          onChange={setEditor}
+          onSave={save}
+          onClose={() => setEditor(null)}
+          onTogglePublish={(item, action) => mutate(item, action)}
+        />
       )}
-      {!loading && foldDone.length > 0 && <section className={styles.fold}>
-        <button type="button" className={styles.foldHead} aria-expanded={foldOpen} onClick={() => setFoldOpen((value) => !value)}><span>已完成 · {foldDone.length}</span><span>{foldOpen ? '收起' : '展开'}{foldOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</span></button>
-        {foldOpen && <ul className={`${styles.contentList} ${styles.foldBody}`}>{foldDone.map(renderCard)}</ul>}
-      </section>}
-      {listMenu && <div className={styles.scrim} onClick={() => setListMenu(null)} />}
-      {listMenu && <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={`${listMenu.name} 的愿单操作`}>
-        <div className={styles.sheetGrab} />
-        <p className={styles.sheetK}>愿单</p>
-        <h2 className={styles.sheetTitle}>{listMenu.name}</h2>
-        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setListEditor({ id: listMenu.id, name: listMenu.name }); setListMenu(null); setError(''); }}><Pencil size={18} />改名<span className={styles.sheetHint}>只改名字</span></button>
-        <button type="button" className={`${styles.sheetRow} ${styles.sheetDanger}`} disabled={busy} onClick={async () => { const list = listMenu; setListMenu(null); setBusy(true); try { await practiceRequest(`/api/wishlists/${encodeURIComponent(list.id)}`, 'DELETE'); setWishlists((previous) => previous.filter((entry) => entry.id !== list.id)); if (activeList === list.id) setActiveList('all'); setNotice('愿单已删除'); } catch (failure) { showError(failure); } finally { setBusy(false); } }}><Trash2 size={18} />删除愿单<span className={styles.sheetHint}>发愿本身不受影响</span></button>
-        <button type="button" className={styles.sheetCancel} onClick={() => setListMenu(null)}>取消</button>
-      </div>}
-      {menu && <div className={styles.scrim} onClick={() => setMenu(null)} />}
-      {menu && <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={`${menu.name} 的更多操作`}>
-        <div className={styles.sheetGrab} />
-        <p className={styles.sheetK}>可以做什么</p>
-        <h2 className={styles.sheetTitle}>{menu.name}</h2>
-        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setEditor(makeEditor(menu)); setMenu(null); }}><Pencil size={18} />编辑<span className={styles.sheetHint}>名称 · 目标 · 弹幕</span></button>
-        <button type="button" className={styles.sheetRow} disabled={busy || menuIndex <= 0} onClick={() => { void movePractice(menu, -1); setMenu(null); }}><ArrowUp size={18} />上移<span className={styles.sheetHint}>往列表上面挪一位</span></button>
-        <button type="button" className={styles.sheetRow} disabled={busy || menuIndex < 0 || menuIndex >= practices.length - 1} onClick={() => { void movePractice(menu, 1); setMenu(null); }}><ArrowDown size={18} />下移<span className={styles.sheetHint}>往列表下面挪一位</span></button>
-        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { mutate(menu, 'copy'); setMenu(null); }}><Copy size={18} />复制<span className={styles.sheetHint}>含弹幕与目标</span></button>
-        {menu.visibility === 'public' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { share(menu); setMenu(null); }}><Share2 size={18} />复制分享链接</button>}
-        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setAdding(menu); setMenu(null); }}><Bookmark size={18} />加入愿单<span className={styles.sheetHint}>可多选</span></button>
-        {activeList !== 'all' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { const list = wishlists.find((entry) => entry.id === activeList); if (list) void toggleMembership(menu, list.id); setMenu(null); }}><Bookmark size={18} />移出当前愿单<span className={styles.sheetHint}>{wishlists.find((entry) => entry.id === activeList)?.name}</span></button>}
-        {menu.roundDone && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'restart' }); setMenu(null); }}><RotateCcw size={18} />再念一次<span className={styles.sheetHint}>回到未完成</span></button>}
-        <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'zero' }); setMenu(null); }}><RotateCcw size={18} />归零<span className={styles.sheetHint}>今日与累计清零</span></button>
-        <button type="button" className={`${styles.sheetRow} ${styles.sheetDanger}`} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'delete' }); setMenu(null); }}><Trash2 size={18} />删除<span className={styles.sheetHint}>不可恢复</span></button>
-        <button type="button" className={styles.sheetCancel} onClick={() => setMenu(null)}>取消</button>
-      </div>}
-      {adding && <div className={styles.scrim} onClick={() => setAdding(null)} />}
-      {adding && <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="加入愿单">
-        <div className={styles.sheetGrab} />
-        <p className={styles.sheetK}>加入愿单</p>
-        <h2 className={styles.sheetTitle}>{adding.name}</h2>
-        {wishlists.length === 0 && <p className={styles.sheetHint} style={{ padding: '14px 20px' }}>还没有愿单，先新建一个。</p>}
-        {wishlists.map((list) => { const inside = list.practiceIds.includes(adding.id); return <button type="button" key={list.id} className={styles.pickRow} disabled={busy} aria-pressed={inside} onClick={() => toggleMembership(adding, list.id)}><span className={styles.grow}>{list.name}<span className={styles.meta}> · {list.practiceIds.length} 个发愿</span></span>{inside ? <Check size={17} /> : <Plus size={17} />}</button>; })}
-        <button type="button" className={styles.sheetCancel} onClick={() => { setAdding(null); setListEditor({ name: '' }); }}>新建愿单</button>
-        <button type="button" className={styles.sheetCancel} onClick={() => setAdding(null)}>完成</button>
-      </div>}
-      {allListsOpen && <div className={styles.scrim} onClick={() => setAllListsOpen(false)} />}
-      {allListsOpen && <div className={`${styles.sheet} ${styles.coverSheet}`} role="dialog" aria-modal="true" aria-label="全部愿单">
-        <div className={styles.sheetGrab} />
-        <div className={styles.coverSheetHead}><h2>愿单</h2><span>{wishlists.length} 个</span></div>
-        <input className={`field ${styles.coverSearch}`} placeholder="搜索愿单" value={listQuery} onChange={(event) => setListQuery(event.target.value)} />
-        <div className={styles.coverGrid}>
-          <button type="button" className={`${styles.coverTile} ${styles.coverAll} ${activeList === 'all' ? styles.coverActive : ''}`} disabled={busy} onClick={() => { setActiveList('all'); setAllListsOpen(false); }}>
-            <b>全部发愿</b><span>{practices.length} 个</span>{activeList === 'all' && <Check size={16} />}
-          </button>
-          {wishlists.filter((list) => list.name.includes(listQuery.trim())).map((list) => (
-            <button type="button" key={list.id} className={`${styles.coverTile} ${styles[coverOf(list.name)]} ${activeList === list.id ? styles.coverActive : ''}`} disabled={busy} onClick={() => { setActiveList(list.id); setAllListsOpen(false); }}>
-              <b>{list.name}</b><span>{list.practiceIds.length} 个</span>{activeList === list.id && <Check size={16} />}
-            </button>
+
+      {confirmation && (
+        <div className={styles.confirmOverlay} onClick={() => !busy && setConfirmation(null)}>
+          <section className={styles.confirmation} role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} aria-labelledby="confirmation-title">
+            <h2 id="confirmation-title">
+              {confirmation.action === 'delete' ? '删除' : confirmation.action === 'zero' ? '归零' : '再念一次'}「{confirmation.item.name}」？
+            </h2>
+            <p>
+              {confirmation.action === 'delete' ? '发愿将被删除，无法恢复。'
+                : confirmation.action === 'zero' ? '今日与累计都会清零，进度条从头开始。'
+                : '回到未完成，可以重新念一轮；今日与累计不清零。'}
+            </p>
+            <div className={styles.actions}>
+              <button type="button" disabled={busy} className="secondary-button" onClick={() => setConfirmation(null)}>取消</button>
+              <button
+                type="button"
+                disabled={busy}
+                className={confirmation.action === 'delete' ? 'danger-button' : 'primary-button'}
+                onClick={() => confirmation.action === 'delete' ? mutate(confirmation.item, 'delete') : confirmation.action === 'zero' ? zeroPractice(confirmation.item) : restartRound(confirmation.item)}
+              >
+                {confirmation.action === 'delete' ? <Trash2 size={17} /> : <RotateCcw size={17} />}
+                {busy ? '正在处理...' : confirmation.action === 'delete' ? '删除' : '确认'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {loading ? (
+        <div role="status" aria-label="正在载入" className="skeleton-list">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="skeleton-card">
+              <div className="skeleton-bar" style={{ width: '48%', height: 18 }} />
+              <div className="skeleton-bar" style={{ width: '74%', height: 11 }} />
+              <div className="skeleton-bar" style={{ width: '100%', height: 3 }} />
+            </div>
           ))}
         </div>
-        <button type="button" className={styles.coverNew} disabled={busy} onClick={() => { setAllListsOpen(false); setListEditor({ name: '' }); setError(''); }}><Plus size={16} />新建愿单</button>
-        <button type="button" className={styles.sheetCancel} onClick={() => setAllListsOpen(false)}>完成</button>
-      </div>}
-      {listEditor && <div className={styles.scrim} onClick={() => !busy && setListEditor(null)} />}
-      {listEditor && <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="愿单名称">
-        <div className={styles.sheetGrab} />
-        <p className={styles.sheetK}>愿单</p>
-        <h2 className={styles.sheetTitle}>{listEditor.id ? '改名' : '新建愿单'}</h2>
-        <form onSubmit={saveList} style={{ padding: '14px 20px 0' }}>
-          <label className={styles.label} htmlFor="wishlist-name">愿单名称<input id="wishlist-name" className="field" maxLength={40} value={listEditor.name} onChange={(event) => setListEditor({ ...listEditor, name: event.target.value })} /></label>
-          <div className={styles.actions}><button type="submit" className="primary-button" disabled={busy || !listEditor.name.trim()}>{busy ? '正在保存...' : '保存'}</button><button type="button" className="secondary-button" onClick={() => setListEditor(null)}>取消</button></div>
-        </form>
-        {listEditor.id && <button type="button" className={`${styles.sheetCancel} ${styles.sheetDanger}`} disabled={busy} onClick={async () => { const id = listEditor.id!; setBusy(true); try { await practiceRequest(`/api/wishlists/${encodeURIComponent(id)}`, 'DELETE'); setWishlists((previous) => previous.filter((entry) => entry.id !== id)); if (activeList === id) setActiveList('all'); setListEditor(null); setNotice('愿单已删除'); } catch (failure) { showError(failure); } finally { setBusy(false); } }}>删除这个愿单</button>}
-      </div>}
+      ) : items.length === 0 && foldDone.length === 0 && !error ? (
+        <div className="empty-state">
+          <p>{activeList === 'all' ? '暂无发愿' : '这个愿单里还没有发愿'}</p>
+          <button className="secondary-button" type="button" onClick={() => setEditor(makePracticeEditor())}><Plus size={17} />新增发愿</button>
+        </div>
+      ) : (
+        <ul className={styles.contentList}>{items.map(renderCard)}</ul>
+      )}
+
+      {!loading && foldDone.length > 0 && (
+        <section className={styles.fold}>
+          <button type="button" className={styles.foldHead} aria-expanded={foldOpen} onClick={() => setFoldOpen((value) => !value)}>
+            <span>已完成 · {foldDone.length}</span>
+            <span>{foldOpen ? '收起' : '展开'}{foldOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</span>
+          </button>
+          {foldOpen && <ul className={`${styles.contentList} ${styles.foldBody}`}>{foldDone.map(renderCard)}</ul>}
+        </section>
+      )}
+
+      {menu && <div className={styles.scrim} onClick={() => setMenu(null)} />}
+      {menu && (
+        <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={`${menu.name} 的更多操作`}>
+          <div className={styles.sheetGrab} />
+          <p className={styles.sheetK}>可以做什么</p>
+          <h2 className={styles.sheetTitle}>{menu.name}</h2>
+          <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setEditor(makePracticeEditor(menu)); setMenu(null); }}><Pencil size={18} />编辑<span className={styles.sheetHint}>名称 · 目标 · 弹幕</span></button>
+          <button type="button" className={styles.sheetRow} disabled={busy || menuIndex <= 0} onClick={() => { void movePractice(menu, -1); setMenu(null); }}><ArrowUp size={18} />上移<span className={styles.sheetHint}>往列表上面挪一位</span></button>
+          <button type="button" className={styles.sheetRow} disabled={busy || menuIndex < 0 || menuIndex >= practices.length - 1} onClick={() => { void movePractice(menu, 1); setMenu(null); }}><ArrowDown size={18} />下移<span className={styles.sheetHint}>往列表下面挪一位</span></button>
+          <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { mutate(menu, 'copy'); setMenu(null); }}><Copy size={18} />复制<span className={styles.sheetHint}>含弹幕与目标</span></button>
+          {menu.visibility === 'public' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { share(menu); setMenu(null); }}><Share2 size={18} />复制分享链接</button>}
+          <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setAdding(menu); setMenu(null); }}><Bookmark size={18} />加入愿单<span className={styles.sheetHint}>可多选</span></button>
+          {activeList !== 'all' && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { const list = wishlists.find((entry) => entry.id === activeList); if (list) void toggleMembership(menu, list.id); setMenu(null); }}><Bookmark size={18} />移出当前愿单<span className={styles.sheetHint}>{wishlists.find((entry) => entry.id === activeList)?.name}</span></button>}
+          {menu.roundDone && <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'restart' }); setMenu(null); }}><RotateCcw size={18} />再念一次<span className={styles.sheetHint}>回到未完成</span></button>}
+          <button type="button" className={styles.sheetRow} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'zero' }); setMenu(null); }}><RotateCcw size={18} />归零<span className={styles.sheetHint}>今日与累计清零</span></button>
+          <button type="button" className={`${styles.sheetRow} ${styles.sheetDanger}`} disabled={busy} onClick={() => { setConfirmation({ item: menu, action: 'delete' }); setMenu(null); }}><Trash2 size={18} />删除<span className={styles.sheetHint}>不可恢复</span></button>
+          <button type="button" className={styles.sheetCancel} onClick={() => setMenu(null)}>取消</button>
+        </div>
+      )}
+
+      <WishlistSheets
+        practicesCount={practices.length}
+        wishlists={wishlists}
+        activeList={activeList}
+        busy={busy}
+        listMenu={listMenu}
+        adding={adding}
+        allListsOpen={allListsOpen}
+        listQuery={listQuery}
+        listEditor={listEditor}
+        onCloseListMenu={() => setListMenu(null)}
+        onEditList={(list) => { setListEditor({ id: list.id, name: list.name }); setListMenu(null); setError(''); }}
+        onDeleteList={(id) => { void deleteList(id); }}
+        onCloseAdding={() => setAdding(null)}
+        onToggleMembership={(p, id) => { void toggleMembership(p, id); }}
+        onCreateListFromAdding={() => { setAdding(null); setListEditor({ name: '' }); }}
+        onCloseAllLists={() => setAllListsOpen(false)}
+        onChangeListQuery={setListQuery}
+        onSelectList={setActiveList}
+        onCreateListFromAll={() => { setAllListsOpen(false); setListEditor({ name: '' }); setError(''); }}
+        onChangeListEditor={setListEditor}
+        onSaveList={saveList}
+        onCloseListEditor={() => setListEditor(null)}
+      />
     </main>
   );
 }

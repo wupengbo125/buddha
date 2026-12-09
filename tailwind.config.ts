@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-// 禅意青绿配色：浅青纸底、墨绿字、单一青绿强调色，极少量金色点缀，细发丝线。
+// 玄墨静玉配色（详见 DESIGN.md）：中性色零绿偏，单青玉强调色，极少量金色点缀，细发丝线。
 // 色值由 app/globals.css 的 CSS 变量提供（浅/深两套 + color-scheme），这里通过
 // rgb(var(--c-x) / <alpha-value>) 引用，保证透明度修饰符在深浅模式下均生效。
 const config: Config = {
