@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Check, Crown, Lock, Moon, Sparkles, Star, Sun, X } from 'lucide-react';
 import { api } from '@/lib/api';
-import { readCache, writeCache } from '@/lib/cache';
+import { readCache } from '@/lib/cache';
+import { checkNewSkinUnlock, saveFishSkin, type FishSkin } from '@/lib/fish-skins';
 import { JOURNEY_HOURS, JOURNEY_LEVELS, JOURNEY_TARGETS, journeyState, hm } from '@/lib/journey';
 import { journeyRank } from '@/lib/journey-rank';
+import { publishJourneyStats } from '@/lib/journey-sync';
 import type { JourneyStats } from '@/lib/journey-stats';
 import styles from './JourneyPages.module.css';
 
@@ -14,31 +16,52 @@ export function JourneyClient() {
   useEffect(() => {
     let alive = true;
     api.journeyStats()
-      .then((next) => { if (alive) { setStats(next); writeCache('journey', next); } })
+      .then((next) => { if (alive) { setStats(next); publishJourneyStats(next); } })
       .catch(() => {});
     return () => { alive = false; };
   }, []);
   // 壳是静态的，数据到了再画，避免闪一屏 0。所有 hooks 必须在提前返回之前。
   const state = journeyState((stats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
   const [celebrating, setCelebrating] = useState<number | null>(null);
+  const [unlockedSkin, setUnlockedSkin] = useState<FishSkin | null>(null);
 
   useEffect(() => {
-    let previous = 0;
-    try { previous = Number(window.localStorage.getItem('buddha:journey-cleared') ?? '0'); } catch {}
+    if (!stats) return;
+    let rawPrevious: string | null = null;
+    try { rawPrevious = window.localStorage.getItem('buddha:journey-cleared'); } catch {}
+    if (rawPrevious === null) {
+      try { window.localStorage.setItem('buddha:journey-cleared', String(state.cleared)); } catch {}
+      checkNewSkinUnlock(state.cleared);
+      return;
+    }
+    const previous = Number(rawPrevious);
+    if (!Number.isFinite(previous)) {
+      try { window.localStorage.setItem('buddha:journey-cleared', String(state.cleared)); } catch {}
+      return;
+    }
     if (state.cleared > previous) {
       try { window.localStorage.setItem('buddha:journey-cleared', String(state.cleared)); } catch {}
+      setUnlockedSkin(checkNewSkinUnlock(state.cleared));
       setCelebrating(state.cleared);
-    } else if (previous === 0 && state.cleared > 0) {
-      try { window.localStorage.setItem('buddha:journey-cleared', String(state.cleared)); } catch {}
     }
-  }, [state.cleared]);
+  }, [stats, state.cleared]);
 
   useEffect(() => {
     if (!celebrating) return;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setCelebrating(null); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setCelebrating(null);
+        setUnlockedSkin(null);
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [celebrating]);
+
+  const closeCelebration = () => {
+    setCelebrating(null);
+    setUnlockedSkin(null);
+  };
 
   if (!stats) {
     return (
@@ -133,16 +156,44 @@ export function JourneyClient() {
         </ol>
       </section>
 
-      {clearedLevel && <div className={styles.overlay} onClick={() => setCelebrating(null)} role="dialog" aria-modal="true" aria-label="通关">
+      {clearedLevel && <div className={styles.overlay} onClick={closeCelebration} role="dialog" aria-modal="true" aria-label="通关">
         <div className={styles.celebration} onClick={(event) => event.stopPropagation()}>
-          <button type="button" className={styles.close} aria-label="关闭" onClick={() => setCelebrating(null)}><X size={18} /></button>
+          <button type="button" className={styles.close} aria-label="关闭" onClick={closeCelebration}><X size={18} /></button>
           <img className={styles.celebrationImage} src={clearedLevel.image} alt="" />
           <p className={styles.heroKicker}>第 {clearedLevel.id} 关已圆满</p>
           <h2 className={styles.celebrationTitle}>{clearedLevel.name}</h2>
           {state.completed
             ? <p className={styles.celebrationText}>真经已取，功德圆满。</p>
             : <p className={styles.celebrationText}>下一关：{JOURNEY_LEVELS[clearedLevel.id]?.name} · {JOURNEY_LEVELS[clearedLevel.id]?.hours} 小时</p>}
-          <button type="button" className="primary-button" onClick={() => setCelebrating(null)}>继续</button>
+          {unlockedSkin ? (
+            <div className="px-4 pt-1">
+              <div className="skin-unlock-preview">
+                <img src={unlockedSkin.src} width={88} height={88} alt="" />
+              </div>
+              <div className="skin-unlock-meta">
+                <span className="skin-tier">{unlockedSkin.tier}</span>
+                <span className="skin-unlock-name">{unlockedSkin.name}</span>
+              </div>
+              <p className="skin-unlock-title">解锁到新的章节，是否启用新的木鱼？</p>
+              <div className="skin-unlock-actions">
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => {
+                    saveFishSkin(unlockedSkin.id, state.cleared);
+                    closeCelebration();
+                  }}
+                >
+                  启用新的木鱼
+                </button>
+                <button type="button" className="secondary-button" onClick={closeCelebration}>
+                  暂不更换
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="primary-button" onClick={closeCelebration}>继续</button>
+          )}
         </div>
       </div>}
     </main>

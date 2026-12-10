@@ -242,6 +242,21 @@
   .skin-name { font-size: 13.5px; font-weight: 600; color: rgb(var(--c-ink)); }
   .skin-desc { font-size: 11px; color: rgb(var(--c-muted)); line-height: 1.4; }
   .skin-mini { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
+  .skin-unlock-hint { margin-top: 10px; font-size: 12px; color: rgb(var(--c-muted)); text-align: center; }
+
+  /* ── 通关解锁木鱼弹窗 ── */
+  .skin-unlock-overlay { position: fixed; inset: 0; z-index: 60; background: rgb(var(--c-scrim) / .45); display: grid; place-items: center; padding: 22px; backdrop-filter: blur(2px); animation: fadeIn 180ms ease-out; }
+  .skin-unlock-card { position: relative; width: 100%; max-width: 340px; border-radius: 18px; background: rgb(var(--c-surface)); border: 1px solid var(--c-line); box-shadow: 0 24px 60px rgb(var(--c-scrim) / .32); padding: 26px 20px 20px; text-align: center; animation: popIn 220ms cubic-bezier(.22, 1, .36, 1); }
+  .skin-unlock-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgb(var(--c-ink) / .08); color: rgb(var(--c-muted)); }
+  .skin-unlock-kicker { font-size: 11px; letter-spacing: .12em; color: rgb(var(--c-accent)); margin: 0 0 14px; }
+  .skin-unlock-preview { width: 128px; height: 128px; margin: 0 auto 12px; border-radius: 16px; background: rgb(var(--c-bg) / .8); border: 1px solid var(--c-line); display: grid; place-items: center; }
+  .skin-unlock-preview img { width: 96px; height: 96px; object-fit: contain; }
+  .skin-unlock-meta { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .skin-unlock-name { font-size: 15px; font-weight: 600; color: rgb(var(--c-ink)); }
+  .skin-unlock-title { font-size: 16px; font-weight: 600; color: rgb(var(--c-ink)); line-height: 1.5; margin: 0 0 18px; }
+  .skin-unlock-actions { display: flex; flex-direction: column; gap: 8px; }
+  .skin-unlock-actions .primary-button,
+  .skin-unlock-actions .secondary-button { width: 100%; margin: 0; }
 }
 .fish-ripple { position: absolute; inset: 5%; border: 1px solid rgb(var(--c-accent) / .38); border-radius: 50%; pointer-events: none; animation: ripple 620ms ease-out forwards; }
 .caption-float { animation: arrive 180ms ease-out; }

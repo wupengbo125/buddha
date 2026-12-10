@@ -16,15 +16,19 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { siteName, siteSubtitle, storageNamespace } from '@/lib/brand';
-import { readCache, writeCache } from '@/lib/cache';
+import { readCache } from '@/lib/cache';
 import { hm, journeyState } from '@/lib/journey';
 import { journeyRank } from '@/lib/journey-rank';
+import { JOURNEY_UPDATED_EVENT, publishJourneyStats } from '@/lib/journey-sync';
 import type { JourneyStats } from '@/lib/journey-stats';
 import {
   DEFAULT_FISH_SKIN,
-  FISH_SKINS,
+  FISH_SKIN_CHANGE_EVENT,
   getFishSkin,
+  getNextLockedFishSkin,
+  getUnlockedFishSkins,
   readFishSkin,
+  resolveFishSkin,
   saveFishSkin,
   type FishSkinId,
 } from '@/lib/fish-skins';
@@ -63,7 +67,7 @@ export function SettingsClient() {
   const [username, setUsername] = useState('修行者');
   const [nameInput, setNameInput] = useState('修行者');
   const [nameSaved, setNameSaved] = useState(false);
-  const [journeyStats, setJourneyStats] = useState<JourneyStats | null>(() => readCache<JourneyStats>('journey'));
+  const [journeyStats, setJourneyStats] = useState<JourneyStats | null>(null);
   const [systemDark, setSystemDark] = useState(false);
   const [busy, setBusy] = useState(false);
   const [timeZoneInput, setTimeZoneInput] = useState('Asia/Shanghai');
@@ -82,16 +86,31 @@ export function SettingsClient() {
         setNameInput(savedName);
       }
     } catch {}
-    setSkin(readFishSkin());
+    const cachedJourney = readCache<JourneyStats>('journey');
+    if (cachedJourney) setJourneyStats(cachedJourney);
+    const cachedCleared = cachedJourney ? journeyState(cachedJourney.seconds).cleared : 0;
+    setSkin(readFishSkin(cachedCleared));
 
     let alive = true;
     api.journeyStats()
       .then((next) => {
         if (!alive) return;
         setJourneyStats(next);
-        writeCache('journey', next);
+        publishJourneyStats(next);
+        const nextCleared = journeyState(next.seconds).cleared;
+        setSkin(readFishSkin(nextCleared));
       })
       .catch(() => {});
+
+    const onJourneyUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<JourneyStats>).detail;
+      if (!detail || typeof detail.seconds !== 'number') return;
+      setJourneyStats(detail);
+      setSkin(readFishSkin(journeyState(detail.seconds).cleared));
+    };
+    const onSkinChange = () => setSkin(readFishSkin());
+    window.addEventListener(JOURNEY_UPDATED_EVENT, onJourneyUpdated);
+    window.addEventListener(FISH_SKIN_CHANGE_EVENT, onSkinChange);
 
     const t = readTheme();
     const p = readPalette();
@@ -126,6 +145,8 @@ export function SettingsClient() {
         else mq.removeListener(sync);
       }
       document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener(JOURNEY_UPDATED_EVENT, onJourneyUpdated);
+      window.removeEventListener(FISH_SKIN_CHANGE_EVENT, onSkinChange);
       alive = false;
     };
   }, []);
@@ -154,9 +175,21 @@ export function SettingsClient() {
     setPalette(p);
   };
 
+  const jState = journeyState((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
+  const jRank = journeyRank((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
+  const cleared = journeyStats ? jState.cleared : 0;
+  const unlockedSkins = getUnlockedFishSkins(cleared);
+  const activeSkinId = resolveFishSkin(skin, cleared);
+  const currentSkin = getFishSkin(activeSkinId);
+  const nextLocked = getNextLockedFishSkin(cleared);
+  const levelSummary = jState.completed
+    ? '已过 40 关 · 功德圆满'
+    : jState.cleared > 0
+      ? `已过 ${jState.cleared} 关 · 第 ${jState.current!.id} 关 ${jState.current!.name}`
+      : `第 ${jState.current!.id} 关 · ${jState.current!.name}`;
+
   const changeSkin = (id: FishSkinId) => {
-    saveFishSkin(id);
-    setSkin(id);
+    if (saveFishSkin(id, cleared)) setSkin(id);
   };
 
   const toggle = (key: SectionKey) => {
@@ -164,16 +197,8 @@ export function SettingsClient() {
   };
 
   const effectiveDark = theme === 'dark' || (theme === 'system' && systemDark);
-  const currentSkin = getFishSkin(skin);
   const currentPalette = PALETTES.find((item) => item.id === palette) ?? PALETTES[0];
   const themeLabel = theme === 'system' ? `跟随系统（${systemDark ? '深色' : '浅色'}）` : theme === 'light' ? '浅色' : '深色';
-  const jState = journeyState((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
-  const jRank = journeyRank((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
-  const levelSummary = jState.completed
-    ? '已过 40 关 · 功德圆满'
-    : jState.cleared > 0
-      ? `已过 ${jState.cleared} 关 · 第 ${jState.current!.id} 关 ${jState.current!.name}`
-      : `第 ${jState.current!.id} 关 · ${jState.current!.name}`;
 
   const logout = async () => {
     setBusy(true);
@@ -256,7 +281,7 @@ export function SettingsClient() {
                   placeholder="输入你的法号或昵称"
                   onChange={(e) => { setNameInput(e.target.value); setNameSaved(false); }}
                 />
-                <button type="submit" className="ghost-button">保存</button>
+                <button type="submit" className="secondary-button">保存</button>
               </form>
               {nameSaved && <p className="text-xs text-muted mt-1.5">已保存昵称</p>}
               {journeyStats && (
@@ -283,13 +308,13 @@ export function SettingsClient() {
           {openKey === 'skin' && (
             <div className="mine-panel">
               <div className="skin-grid" role="group" aria-label="木鱼皮肤">
-                {FISH_SKINS.map((item) => (
+                {unlockedSkins.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     className="skin-card"
-                    aria-pressed={skin === item.id}
-                    onClick={() => changeSkin(item.id)}
+                    aria-pressed={activeSkinId === item.id}
+                    onClick={() => changeSkin(item.id as FishSkinId)}
                   >
                     <span className="skin-tier">{item.tier}</span>
                     <img src={item.src} alt="" className="skin-thumb" />
@@ -298,6 +323,11 @@ export function SettingsClient() {
                   </button>
                 ))}
               </div>
+              {nextLocked && (
+                <p className="skin-unlock-hint">
+                  过第 {nextLocked.requiredCleared} 关进入第 {nextLocked.unlockLevel} 关解锁下一款木鱼
+                </p>
+              )}
             </div>
           )}
         </div>

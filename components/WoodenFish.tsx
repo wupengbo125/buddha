@@ -1,7 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_FISH_SKIN, getFishSkin, readFishSkin, type FishSkinId } from '@/lib/fish-skins';
+import {
+  DEFAULT_FISH_SKIN,
+  FISH_SKIN_CHANGE_EVENT,
+  getFishSkin,
+  readFishSkin,
+  type FishSkinId,
+} from '@/lib/fish-skins';
+import { JOURNEY_UPDATED_EVENT } from '@/lib/journey-sync';
 
 interface Ripple {
   id: number;
@@ -19,10 +26,12 @@ export function WoodenFish({ onTap, disabled, skinId }: { onTap: () => void; dis
     }
     const sync = () => setSkin(readFishSkin());
     sync();
-    window.addEventListener('buddha:fish-skin-change', sync);
+    window.addEventListener(FISH_SKIN_CHANGE_EVENT, sync);
+    window.addEventListener(JOURNEY_UPDATED_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
-      window.removeEventListener('buddha:fish-skin-change', sync);
+      window.removeEventListener(FISH_SKIN_CHANGE_EVENT, sync);
+      window.removeEventListener(JOURNEY_UPDATED_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
   }, [skinId]);

@@ -1,5 +1,5 @@
 // Service Worker：整页离线可用。数据不缓存（走网络 + 页面自己的本地缓存）。
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `buddha-${VERSION}`;
 const PRECACHE = [
   '/',

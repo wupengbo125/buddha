@@ -5,7 +5,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus, Volume2, VolumeX } from 'lucide-react';
 import { createState } from '@/lib/counter-store';
 import { storageNamespace } from '@/lib/brand';
-import { DEFAULT_FISH_SKIN, getFishSkin, readFishSkin, type FishSkinId } from '@/lib/fish-skins';
+import {
+  DEFAULT_FISH_SKIN,
+  FISH_SKIN_CHANGE_EVENT,
+  getFishSkin,
+  readCachedJourneyCleared,
+  readFishSkin,
+  resolveFishSkin,
+  type FishSkinId,
+} from '@/lib/fish-skins';
+import { JOURNEY_UPDATED_EVENT, refreshJourneyStats } from '@/lib/journey-sync';
 import { loadSettings, saveSettings } from '@/lib/settings';
 import { dateKey } from '@/lib/time';
 import { Caption } from './Caption';
@@ -39,13 +48,19 @@ export function ChantClient() {
   const { counters, states, caption, loading, error, feedbackTap, refreshCounts } = useChant();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [cleared, setCleared] = useState(0);
   const [skinId, setSkinId] = useState<FishSkinId>(DEFAULT_FISH_SKIN);
 
   useEffect(() => {
     setSoundEnabled(loadSettings().soundEnabled);
-    setSkinId(readFishSkin());
-    const syncSkin = () => setSkinId(readFishSkin());
-    window.addEventListener('buddha:fish-skin-change', syncSkin);
+    const syncSkin = () => {
+      const nextCleared = readCachedJourneyCleared();
+      setCleared(nextCleared);
+      setSkinId(readFishSkin(nextCleared));
+    };
+    syncSkin();
+    window.addEventListener(FISH_SKIN_CHANGE_EVENT, syncSkin);
+    window.addEventListener(JOURNEY_UPDATED_EVENT, syncSkin);
     const requested = new URLSearchParams(window.location.search).get('counter');
     try {
       const recent = localStorage.getItem(`${storageNamespace}:selected-counter`);
@@ -54,7 +69,10 @@ export function ChantClient() {
     } catch {
       setSelectedId(requested);
     }
-    return () => window.removeEventListener('buddha:fish-skin-change', syncSkin);
+    return () => {
+      window.removeEventListener(FISH_SKIN_CHANGE_EVENT, syncSkin);
+      window.removeEventListener(JOURNEY_UPDATED_EVENT, syncSkin);
+    };
   }, []);
 
   const selected = counters.find((counter) => counter.id === selectedId) ?? counters[0];
@@ -101,8 +119,9 @@ export function ChantClient() {
     });
     const unsubscribe = reporter.subscribe((event) => {
       if (event.type === 'confirmed') {
-        // 先刷新服务端数值再撤掉本地增量，避免中间一帧回退。
+        // 先刷新服务端数值再撤掉本地增量，避免中间一帧回退；同时刷新西游关卡解锁状态。
         void refreshCounts().then(() => drop(event.report.eventId));
+        void refreshJourneyStats();
         setSyncError('');
       } else if (event.type === 'rejected') {
         drop(event.report.eventId);
@@ -216,11 +235,13 @@ export function ChantClient() {
     setSoundEnabled(next);
   };
 
+  const activeSkinId = resolveFishSkin(skinId, cleared);
+
   return (
     <main className="page chant-page">
       <header className="chant-header">
         <span className="chant-brand flex items-center gap-2">
-          <img src={getFishSkin(skinId).src} width={40} height={40} alt="" />
+          <img src={getFishSkin(activeSkinId).src} width={40} height={40} alt="" />
           {selected?.title || ''}
         </span>
         <button type="button" className="icon-button" onClick={toggleSound}
@@ -246,7 +267,7 @@ export function ChantClient() {
                 {caption && <Caption key={caption.token} data={caption} />}
               </div>
               {attention && <button type="button" className="attention-dot" style={ATTENTION_SPOTS[attentionSpot]} aria-label="点一下继续念诵" onClick={dismissAttention}><span className="attention-lotus"><img src="/lotus.png" width={26} height={26} alt="" draggable={false} /></span></button>}
-              <WoodenFish skinId={skinId} onTap={() => {
+              <WoodenFish skinId={activeSkinId} onTap={() => {
                 // 提醒点没点掉：只响一声磬，不计数、不加时，让人立刻发现要回来点。
                 if (attention) { chant.touch(); if (soundEnabled && Date.now() - lastChimeRef.current > 350) { lastChimeRef.current = Date.now(); playAttentionChime(); } return; }
                 // 时长模式只走本地计时与分钟上报，不发 /taps；但音效弹幕照常。

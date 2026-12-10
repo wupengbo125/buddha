@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CircleDot, User, BookOpen, Compass, Mountain } from 'lucide-react';
+import { SkinUnlockWatcher } from './SkinUnlockWatcher';
 
 const items = [
   { href: '/', label: '念诵', icon: CircleDot },
@@ -23,24 +24,27 @@ export function Nav() {
   };
 
   return (
-    <nav className="bottom-nav" aria-label="主导航">
-      <ul className="flex w-full">
-        {items.map((it) => {
-          const on = active(it.href);
-          return (
-            <li key={it.href} className="flex-1">
-              <Link
-                href={it.href}
-                aria-current={on ? 'page' : undefined}
-                className={`nav-item ${on ? 'nav-item-active' : ''}`}
-              >
-                <it.icon size={21} strokeWidth={on ? 2 : 1.6} />
-                <span>{it.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <>
+      <nav className="bottom-nav" aria-label="主导航">
+        <ul className="flex w-full">
+          {items.map((it) => {
+            const on = active(it.href);
+            return (
+              <li key={it.href} className="flex-1">
+                <Link
+                  href={it.href}
+                  aria-current={on ? 'page' : undefined}
+                  className={`nav-item ${on ? 'nav-item-active' : ''}`}
+                >
+                  <it.icon size={21} strokeWidth={on ? 2 : 1.6} />
+                  <span>{it.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <SkinUnlockWatcher />
+    </>
   );
 }
