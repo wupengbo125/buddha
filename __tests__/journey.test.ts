@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { readSchemaSql, sqliteD1 } from '@/lib/local';
 import { journeyRank } from '@/lib/journey-rank';
-import { JOURNEY_HOURS, JOURNEY_LEVELS, JOURNEY_TARGETS, hm, journeyState, practiceSeconds } from '@/lib/journey';
+import {
+  JOURNEY_CYCLE_SECONDS,
+  JOURNEY_HOURS,
+  JOURNEY_LEVELS,
+  JOURNEY_TARGETS,
+  hashSeed,
+  hm,
+  journeyState,
+  levelAtTotalCleared,
+  practiceSeconds,
+} from '@/lib/journey';
 import { journeyStats } from '@/lib/journey-stats';
 import { dateKey } from '@/lib/time';
 
@@ -26,13 +36,34 @@ describe('journey levels', () => {
     expect(exact.currentTarget).toBe(15 * 3600);
   });
 
-  it('crosses several levels at once and caps at completion', () => {
+  it('crosses several levels at once and loops into next rounds automatically', () => {
     const jumped = journeyState(23 * 3600);
-    expect(jumped.cleared).toBe(2);
-    expect(jumped.currentDone).toBe(0);
+    expect(jumped).toMatchObject({ cleared: 2, round: 1, roundCleared: 2, currentDone: 0, completed: false });
+
     const done = journeyState(437 * 3600);
-    expect(done).toMatchObject({ cleared: 40, completed: true, current: null, currentDone: 0 });
-    expect(journeyState(500 * 3600).completed).toBe(true);
+    expect(done).toMatchObject({
+      roundsCompleted: 1,
+      round: 2,
+      roundCleared: 0,
+      totalCleared: 40,
+      cleared: 40,
+      current: JOURNEY_LEVELS[0],
+      currentDone: 0,
+      nextStarRemain: JOURNEY_CYCLE_SECONDS,
+      completed: true,
+    });
+
+    const roundTwo = journeyState(500 * 3600);
+    expect(roundTwo.completed).toBe(true);
+    expect(roundTwo.roundsCompleted).toBe(1);
+    expect(roundTwo.round).toBe(2);
+    expect(roundTwo.totalCleared).toBeGreaterThan(40);
+    expect(roundTwo.nextStarRemain).toBe((437 * 2 - 500) * 3600);
+
+    expect(levelAtTotalCleared(40)).toMatchObject({ round: 1, level: JOURNEY_LEVELS[39] });
+    expect(levelAtTotalCleared(41)).toMatchObject({ round: 2, level: JOURNEY_LEVELS[0] });
+    expect(hashSeed('owner')).toBe(hashSeed('owner'));
+    expect(hashSeed('guest-a')).not.toBe(hashSeed('guest-b'));
   });
 
   it('converts counts to seconds and formats durations', () => {

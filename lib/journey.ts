@@ -51,7 +51,7 @@ const raw: [string, number, string][] = [
 ];
 
 export const JOURNEY_HOURS = raw.reduce((sum, [, hours]) => sum + hours, 0); // 437
-
+export const JOURNEY_CYCLE_SECONDS = JOURNEY_HOURS * 3600;
 export const JOURNEY_LEVELS: JourneyLevel[] = raw.map(([name, hours, summary], index) => ({
   id: index + 1,
   name,
@@ -59,6 +59,7 @@ export const JOURNEY_LEVELS: JourneyLevel[] = raw.map(([name, hours, summary], i
   summary,
   image: `/journey/${String(index + 1).padStart(2, '0')}.jpg`,
 }));
+export const JOURNEY_LEVEL_COUNT = JOURNEY_LEVELS.length;
 
 // 每关的累计目标（秒）。
 export const JOURNEY_TARGETS: number[] = (() => {
@@ -68,31 +69,74 @@ export const JOURNEY_TARGETS: number[] = (() => {
 
 export interface JourneyState {
   seconds: number;
+  roundsCompleted: number;
+  round: number;
+  roundCleared: number;
+  totalCleared: number;
+  /** 兼容字段，等于 totalCleared */
   cleared: number;
-  current: JourneyLevel | null;
+  roundSeconds: number;
+  nextStarRemain: number;
+  current: JourneyLevel;
   currentTarget: number;
   currentDone: number;
   nextAt: number;
+  levelRemain: number;
+  /** 是否至少完整走完过一轮（roundsCompleted > 0） */
   completed: boolean;
 }
 
 export function journeyState(seconds: number): JourneyState {
   const value = Math.max(0, Math.floor(seconds));
-  let cleared = 0;
-  while (cleared < JOURNEY_TARGETS.length && value >= JOURNEY_TARGETS[cleared]) cleared += 1;
-  const completed = cleared >= JOURNEY_LEVELS.length;
-  const current = completed ? null : JOURNEY_LEVELS[cleared];
-  const base = cleared > 0 ? JOURNEY_TARGETS[cleared - 1] : 0;
-  const target = completed ? JOURNEY_TARGETS[JOURNEY_TARGETS.length - 1] : JOURNEY_TARGETS[cleared];
+  const roundsCompleted = Math.floor(value / JOURNEY_CYCLE_SECONDS);
+  const round = roundsCompleted + 1;
+  const roundSeconds = value % JOURNEY_CYCLE_SECONDS;
+  let roundCleared = 0;
+  while (roundCleared < JOURNEY_TARGETS.length && roundSeconds >= JOURNEY_TARGETS[roundCleared]) {
+    roundCleared += 1;
+  }
+  const totalCleared = roundsCompleted * JOURNEY_LEVEL_COUNT + roundCleared;
+  const current = JOURNEY_LEVELS[roundCleared];
+  const base = roundCleared > 0 ? JOURNEY_TARGETS[roundCleared - 1] : 0;
+  const target = JOURNEY_TARGETS[roundCleared];
+  const currentTarget = target - base;
+  const currentDone = Math.max(0, Math.min(roundSeconds - base, currentTarget));
+  const levelRemain = Math.max(0, target - roundSeconds);
+  const nextStarRemain = JOURNEY_CYCLE_SECONDS - roundSeconds;
   return {
     seconds: value,
-    cleared,
+    roundsCompleted,
+    round,
+    roundCleared,
+    totalCleared,
+    cleared: totalCleared,
+    roundSeconds,
+    nextStarRemain,
     current,
-    currentTarget: target - base,
-    currentDone: Math.max(0, Math.min(value - base, target - base)),
+    currentTarget,
+    currentDone,
     nextAt: target,
-    completed,
+    levelRemain,
+    completed: roundsCompleted > 0,
   };
+}
+
+/** 根据 1-based 累计通关数反查所在轮次与关卡。 */
+export function levelAtTotalCleared(totalCleared: number): { round: number; level: JourneyLevel } {
+  const idx = Math.max(1, Math.floor(totalCleared)) - 1;
+  const round = Math.floor(idx / JOURNEY_LEVEL_COUNT) + 1;
+  const level = JOURNEY_LEVELS[idx % JOURNEY_LEVEL_COUNT];
+  return { round, level };
+}
+
+/** 32-bit FNV-1a 哈希：将用户标识转为跨端一致的轻量数字种子。 */
+export function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
 }
 
 // 次数按每次 2 秒折算，时长模式按秒；两者统一成秒。

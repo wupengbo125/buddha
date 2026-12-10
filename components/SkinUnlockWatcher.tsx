@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 import {
   checkNewSkinUnlock,
   saveFishSkin,
-  skinUnlockLevel,
+  skinUnlockTarget,
   type FishSkin,
 } from '@/lib/fish-skins';
 import { JOURNEY_LEVELS, journeyState } from '@/lib/journey';
@@ -16,6 +16,7 @@ import type { JourneyStats } from '@/lib/journey-stats';
 interface PendingUnlock {
   skin: FishSkin;
   cleared: number;
+  seed: number;
 }
 
 export function SkinUnlockWatcher() {
@@ -27,9 +28,10 @@ export function SkinUnlockWatcher() {
       if (pathname === '/journey') return;
       const stats = (event as CustomEvent<JourneyStats>).detail;
       if (!stats || typeof stats.seconds !== 'number') return;
+      const seed = typeof stats.seed === 'number' ? stats.seed : 0;
       const state = journeyState(stats.seconds);
-      const unlocked = checkNewSkinUnlock(state.cleared);
-      if (unlocked) setPending({ skin: unlocked, cleared: state.cleared });
+      const unlocked = checkNewSkinUnlock(state.totalCleared, seed);
+      if (unlocked) setPending({ skin: unlocked, cleared: state.totalCleared, seed });
     };
     window.addEventListener(JOURNEY_UPDATED_EVENT, onUpdated);
     return () => window.removeEventListener(JOURNEY_UPDATED_EVENT, onUpdated);
@@ -51,11 +53,11 @@ export function SkinUnlockWatcher() {
 
   if (!pending) return null;
 
-  const unlockLevel = skinUnlockLevel(pending.skin);
-  const levelName = JOURNEY_LEVELS[unlockLevel - 1]?.name;
+  const target = skinUnlockTarget(pending.skin, pending.seed);
+  const levelName = JOURNEY_LEVELS[target.level - 1]?.name;
 
   const applySkin = () => {
-    saveFishSkin(pending.skin.id, pending.cleared);
+    saveFishSkin(pending.skin.id, pending.cleared, pending.seed);
     setPending(null);
   };
 
@@ -78,7 +80,8 @@ export function SkinUnlockWatcher() {
         </button>
 
         <p className="skin-unlock-kicker">
-          第 {unlockLevel} 关{levelName ? ` · ${levelName}` : ''} 已开启
+          {target.round > 1 ? `第 ${target.round} 轮 · 第 ${target.level} 关` : `第 ${target.level} 关`}
+          {levelName ? ` · ${levelName}` : ''} 已通关
         </p>
 
         <div className="skin-unlock-preview">

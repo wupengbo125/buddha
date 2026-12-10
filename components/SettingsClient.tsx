@@ -17,7 +17,7 @@ import {
 import { api } from '@/lib/api';
 import { siteName, siteSubtitle, storageNamespace } from '@/lib/brand';
 import { readCache } from '@/lib/cache';
-import { hm, journeyState } from '@/lib/journey';
+import { hm, JOURNEY_LEVELS, journeyState } from '@/lib/journey';
 import { journeyRank } from '@/lib/journey-rank';
 import { JOURNEY_UPDATED_EVENT, publishJourneyStats } from '@/lib/journey-sync';
 import type { JourneyStats } from '@/lib/journey-stats';
@@ -88,8 +88,9 @@ export function SettingsClient() {
     } catch {}
     const cachedJourney = readCache<JourneyStats>('journey');
     if (cachedJourney) setJourneyStats(cachedJourney);
-    const cachedCleared = cachedJourney ? journeyState(cachedJourney.seconds).cleared : 0;
-    setSkin(readFishSkin(cachedCleared));
+    const cachedCleared = cachedJourney ? journeyState(cachedJourney.seconds).totalCleared : 0;
+    const cachedSeed = typeof cachedJourney?.seed === 'number' ? cachedJourney.seed : 0;
+    setSkin(readFishSkin(cachedCleared, cachedSeed));
 
     let alive = true;
     api.journeyStats()
@@ -97,8 +98,9 @@ export function SettingsClient() {
         if (!alive) return;
         setJourneyStats(next);
         publishJourneyStats(next);
-        const nextCleared = journeyState(next.seconds).cleared;
-        setSkin(readFishSkin(nextCleared));
+        const nextCleared = journeyState(next.seconds).totalCleared;
+        const nextSeed = typeof next.seed === 'number' ? next.seed : 0;
+        setSkin(readFishSkin(nextCleared, nextSeed));
       })
       .catch(() => {});
 
@@ -106,7 +108,8 @@ export function SettingsClient() {
       const detail = (event as CustomEvent<JourneyStats>).detail;
       if (!detail || typeof detail.seconds !== 'number') return;
       setJourneyStats(detail);
-      setSkin(readFishSkin(journeyState(detail.seconds).cleared));
+      const nextSeed = typeof detail.seed === 'number' ? detail.seed : 0;
+      setSkin(readFishSkin(journeyState(detail.seconds).totalCleared, nextSeed));
     };
     const onSkinChange = () => setSkin(readFishSkin());
     window.addEventListener(JOURNEY_UPDATED_EVENT, onJourneyUpdated);
@@ -175,21 +178,22 @@ export function SettingsClient() {
     setPalette(p);
   };
 
+  const seed = journeyStats?.seed ?? 0;
   const jState = journeyState((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
   const jRank = journeyRank((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
-  const cleared = journeyStats ? jState.cleared : 0;
-  const unlockedSkins = getUnlockedFishSkins(cleared);
-  const activeSkinId = resolveFishSkin(skin, cleared);
+  const cleared = journeyStats ? jState.totalCleared : 0;
+  const unlockedSkins = getUnlockedFishSkins(cleared, seed);
+  const activeSkinId = resolveFishSkin(skin, cleared, seed);
   const currentSkin = getFishSkin(activeSkinId);
-  const nextLocked = getNextLockedFishSkin(cleared);
-  const levelSummary = jState.completed
-    ? '已过 40 关 · 功德圆满'
-    : jState.cleared > 0
-      ? `已过 ${jState.cleared} 关 · 第 ${jState.current!.id} 关 ${jState.current!.name}`
-      : `第 ${jState.current!.id} 关 · ${jState.current!.name}`;
+  const nextLocked = getNextLockedFishSkin(cleared, seed);
+  const levelSummary = jState.round > 1
+    ? `第 ${jState.round} 轮 · 第 ${jState.current.id} 关 ${jState.current.name}`
+    : jState.roundCleared > 0
+      ? `已过 ${jState.roundCleared} 关 · 第 ${jState.current.id} 关 ${jState.current.name}`
+      : `第 ${jState.current.id} 关 · ${jState.current.name}`;
 
   const changeSkin = (id: FishSkinId) => {
-    if (saveFishSkin(id, cleared)) setSkin(id);
+    if (saveFishSkin(id, cleared, seed)) setSkin(id);
   };
 
   const toggle = (key: SectionKey) => {
@@ -286,7 +290,7 @@ export function SettingsClient() {
               {nameSaved && <p className="text-xs text-muted mt-1.5">已保存昵称</p>}
               {journeyStats && (
                 <p className="text-xs text-muted mt-2">
-                  累计修行 {hm(journeyStats.seconds)} · 已过 {jState.cleared} / 40 关
+                  累计修行 {hm(journeyStats.seconds)} · 第 {jState.round} 轮 {jState.roundCleared} / 40 关
                 </p>
               )}
             </div>
@@ -325,7 +329,7 @@ export function SettingsClient() {
               </div>
               {nextLocked && (
                 <p className="skin-unlock-hint">
-                  过第 {nextLocked.requiredCleared} 关进入第 {nextLocked.unlockLevel} 关解锁下一款木鱼
+                  通关{nextLocked.round > 1 ? `第 ${nextLocked.round} 轮` : ''}第 {nextLocked.level} 关「{JOURNEY_LEVELS[nextLocked.level - 1]?.name}」解锁下一款木鱼
                 </p>
               )}
             </div>

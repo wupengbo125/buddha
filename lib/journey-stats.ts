@@ -8,6 +8,8 @@ export interface JourneyStats {
   week: number;
   today: number;
   month: number;
+  /** 账号唯一种子（接口下发，用于随机宝藏关）。 */
+  seed?: number;
 }
 
 type Row = { seconds: number; week_start: string; week_seconds: number; today_date: string; today_seconds: number; month: string; month_seconds: number };

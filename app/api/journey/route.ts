@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { currentOwner, jsonError } from '@/lib/http';
+import { hashSeed } from '@/lib/journey';
 import { getEnv } from '@/lib/runtime';
 import { journeyStats } from '@/lib/journey-stats';
 
@@ -7,5 +8,6 @@ import { journeyStats } from '@/lib/journey-stats';
 export async function GET(req: NextRequest) {
   const owner = await currentOwner(req);
   if (!owner) return jsonError('未登录', 401);
-  return NextResponse.json(await journeyStats(getEnv().DB, owner));
+  const stats = await journeyStats(getEnv().DB, owner);
+  return NextResponse.json({ ...stats, seed: hashSeed(owner) });
 }

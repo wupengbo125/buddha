@@ -9,7 +9,7 @@ import {
   DEFAULT_FISH_SKIN,
   FISH_SKIN_CHANGE_EVENT,
   getFishSkin,
-  readCachedJourneyCleared,
+  readCachedJourneyProgress,
   readFishSkin,
   resolveFishSkin,
   type FishSkinId,
@@ -48,15 +48,15 @@ export function ChantClient() {
   const { counters, states, caption, loading, error, feedbackTap, refreshCounts } = useChant();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [cleared, setCleared] = useState(0);
+  const [progress, setProgress] = useState<{ cleared: number; seed: number }>({ cleared: 0, seed: 0 });
   const [skinId, setSkinId] = useState<FishSkinId>(DEFAULT_FISH_SKIN);
 
   useEffect(() => {
     setSoundEnabled(loadSettings().soundEnabled);
     const syncSkin = () => {
-      const nextCleared = readCachedJourneyCleared();
-      setCleared(nextCleared);
-      setSkinId(readFishSkin(nextCleared));
+      const next = readCachedJourneyProgress();
+      setProgress(next);
+      setSkinId(readFishSkin(next.cleared, next.seed));
     };
     syncSkin();
     window.addEventListener(FISH_SKIN_CHANGE_EVENT, syncSkin);
@@ -235,7 +235,7 @@ export function ChantClient() {
     setSoundEnabled(next);
   };
 
-  const activeSkinId = resolveFishSkin(skinId, cleared);
+  const activeSkinId = resolveFishSkin(skinId, progress.cleared, progress.seed);
 
   return (
     <main className="page chant-page">

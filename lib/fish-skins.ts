@@ -1,6 +1,6 @@
 import { storageNamespace } from './brand';
 import { readCache } from './cache';
-import { journeyState } from './journey';
+import { JOURNEY_LEVEL_COUNT, journeyState } from './journey';
 import type { JourneyStats } from './journey-stats';
 
 export interface FishSkin {
@@ -9,11 +9,23 @@ export interface FishSkin {
   tier: string;
   desc: string;
   src: string;
-  /** 进入第几关解锁（从 1 开始；未指定时按第 1、3、5… 关递增）。 */
+  /** 可选显式指定第几轮解锁（0 表示初始自带；1 起为轮次）。 */
+  unlockRound?: number;
+  /** 可选显式指定该轮第几关通关解锁（1..40）。 */
   unlockLevel?: number;
 }
 
-export const SKIN_UNLOCK_STEP = 2;
+export const ROUND1_TREASURE_LEVELS = [2, 6, 12, 18, 25, 33, 40] as const;
+export const ROUND2_TREASURE_LEVELS = [14, 27, 40] as const;
+
+export interface SkinUnlockTarget {
+  /** 0 表示初始自带；1+ 表示第几轮 */
+  round: number;
+  /** 0 表示初始自带；1..40 表示该轮第几关通关解锁 */
+  level: number;
+  /** 累计总通关数 (round - 1) * 40 + level（初始自带为 0） */
+  totalCleared: number;
+}
 
 export const FISH_SKINS = [
   { id: 'classic', name: '原木经典', tier: '基础', desc: '天然檀木，古朴温润', src: '/wooden-fish.png' },
@@ -45,58 +57,127 @@ function findSkinIndex(skinOrId: FishSkin | string, skins: readonly FishSkin[]):
   return { skin: skinOrId, index };
 }
 
-/** 计算某款木鱼进入第几关时解锁（1-based，第 1 款默认第 1 关即可用）。 */
-export function skinUnlockLevel(skinOrId: FishSkin | string, skins: readonly FishSkin[] = FISH_SKINS): number {
-  const { skin, index } = findSkinIndex(skinOrId, skins);
-  if (skin?.unlockLevel !== undefined) return Math.max(1, Math.floor(skin.unlockLevel));
-  if (index >= 0) return index * SKIN_UNLOCK_STEP + 1;
-  return 1;
+/** 第 3 轮及以后每轮放 1 个皮肤，随机（按用户 seed + 轮次确定性分布）落在第 1..40 关。 */
+export function randomTreasureLevel(round: number, seed = 0): number {
+  let x = ((seed >>> 0) ^ Math.imul(round >>> 0, 2654435761)) >>> 0;
+  x ^= x >>> 16;
+  x = Math.imul(x, 0x85ebca6b) >>> 0;
+  x ^= x >>> 13;
+  x = Math.imul(x, 0xc2b2ae35) >>> 0;
+  x ^= x >>> 16;
+  return ((x >>> 0) % JOURNEY_LEVEL_COUNT) + 1;
 }
 
-/** 解锁该款木鱼至少需要通关的数量（cleared）。 */
-export function skinRequiredCleared(skinOrId: FishSkin | string, skins: readonly FishSkin[] = FISH_SKINS): number {
-  return Math.max(0, skinUnlockLevel(skinOrId, skins) - 1);
+/** 计算某款木鱼的解锁目标（所在轮次、通关第几关、累计总关数）。 */
+export function skinUnlockTarget(
+  skinOrId: FishSkin | string,
+  seed = 0,
+  skins: readonly FishSkin[] = FISH_SKINS,
+): SkinUnlockTarget {
+  const { skin, index } = findSkinIndex(skinOrId, skins);
+  if (skin?.unlockRound !== undefined && skin?.unlockLevel !== undefined) {
+    const round = Math.max(0, Math.floor(skin.unlockRound));
+    const level = round === 0 ? 0 : Math.min(JOURNEY_LEVEL_COUNT, Math.max(1, Math.floor(skin.unlockLevel)));
+    return {
+      round,
+      level,
+      totalCleared: round === 0 ? 0 : (round - 1) * JOURNEY_LEVEL_COUNT + level,
+    };
+  }
+  if (index <= 0) return { round: 0, level: 0, totalCleared: 0 };
+
+  let round: number;
+  let level: number;
+  if (index <= ROUND1_TREASURE_LEVELS.length) {
+    round = 1;
+    level = ROUND1_TREASURE_LEVELS[index - 1];
+  } else if (index <= ROUND1_TREASURE_LEVELS.length + ROUND2_TREASURE_LEVELS.length) {
+    round = 2;
+    level = ROUND2_TREASURE_LEVELS[index - ROUND1_TREASURE_LEVELS.length - 1];
+  } else {
+    round = 3 + (index - 1 - ROUND1_TREASURE_LEVELS.length - ROUND2_TREASURE_LEVELS.length);
+    level = randomTreasureLevel(round, seed);
+  }
+  return {
+    round,
+    level,
+    totalCleared: (round - 1) * JOURNEY_LEVEL_COUNT + level,
+  };
+}
+
+/** 解锁该款木鱼至少需要的累计通关数（totalCleared）。 */
+export function skinRequiredCleared(
+  skinOrId: FishSkin | string,
+  seed = 0,
+  skins: readonly FishSkin[] = FISH_SKINS,
+): number {
+  return skinUnlockTarget(skinOrId, seed, skins).totalCleared;
 }
 
 export function isSkinUnlocked(
   skinOrId: FishSkin | string,
-  cleared: number,
+  totalCleared: number,
+  seed = 0,
   skins: readonly FishSkin[] = FISH_SKINS,
 ): boolean {
-  return Math.max(0, Math.floor(cleared)) >= skinRequiredCleared(skinOrId, skins);
+  return Math.max(0, Math.floor(totalCleared)) >= skinRequiredCleared(skinOrId, seed, skins);
 }
 
-export function getUnlockedFishSkins(cleared: number, skins: readonly FishSkin[] = FISH_SKINS): FishSkin[] {
-  const unlocked = skins.filter((s) => isSkinUnlocked(s, cleared, skins));
+export function getUnlockedFishSkins(
+  totalCleared: number,
+  seed = 0,
+  skins: readonly FishSkin[] = FISH_SKINS,
+): FishSkin[] {
+  const unlocked = skins.filter((s) => isSkinUnlocked(s, totalCleared, seed, skins));
   if (unlocked.length > 0) return unlocked;
   return skins.length > 0 ? [skins[0]] : [];
 }
 
 export function getNextLockedFishSkin(
-  cleared: number,
+  totalCleared: number,
+  seed = 0,
   skins: readonly FishSkin[] = FISH_SKINS,
-): { skin: FishSkin; unlockLevel: number; requiredCleared: number } | null {
-  const next = skins.find((s) => !isSkinUnlocked(s, cleared, skins));
-  if (!next) return null;
-  return {
-    skin: next,
-    unlockLevel: skinUnlockLevel(next, skins),
-    requiredCleared: skinRequiredCleared(next, skins),
-  };
+): { skin: FishSkin; round: number; level: number; requiredCleared: number } | null {
+  let best: { skin: FishSkin; round: number; level: number; requiredCleared: number } | null = null;
+  for (const s of skins) {
+    if (isSkinUnlocked(s, totalCleared, seed, skins)) continue;
+    const target = skinUnlockTarget(s, seed, skins);
+    if (!best || target.totalCleared < best.requiredCleared) {
+      best = { skin: s, round: target.round, level: target.level, requiredCleared: target.totalCleared };
+    }
+  }
+  return best;
 }
 
 export function getNewlyUnlockedFishSkins(
   prevCleared: number,
   nextCleared: number,
+  seed = 0,
   skins: readonly FishSkin[] = FISH_SKINS,
 ): FishSkin[] {
   const prev = Math.max(0, Math.floor(prevCleared));
   const next = Math.max(0, Math.floor(nextCleared));
   if (next <= prev) return [];
   return skins.filter((s) => {
-    const req = skinRequiredCleared(s, skins);
+    const req = skinRequiredCleared(s, seed, skins);
     return req > prev && req <= next;
   });
+}
+
+/** 获取指定轮次内所有宝藏关卡（1..40 -> FishSkin）的映射，供西游路线标出含法器关卡。 */
+export function getRoundTreasureSkins(
+  round: number,
+  seed = 0,
+  skins: readonly FishSkin[] = FISH_SKINS,
+): Map<number, FishSkin> {
+  const map = new Map<number, FishSkin>();
+  for (const skin of skins) {
+    const target = skinUnlockTarget(skin, seed, skins);
+    if (target.round === round && target.level >= 1) {
+      map.set(target.level, skin);
+    }
+  }
+  return map;
 }
 
 export function isFishSkin(value: unknown): value is FishSkinId {
@@ -107,30 +188,41 @@ export function getFishSkin(id: FishSkinId): FishSkin {
   return FISH_SKINS.find((s) => s.id === id) ?? FISH_SKINS[0];
 }
 
-export function resolveFishSkin(storedId: unknown, cleared: number): FishSkinId {
-  if (isFishSkin(storedId) && isSkinUnlocked(storedId, cleared)) return storedId;
+export function resolveFishSkin(storedId: unknown, totalCleared: number, seed = 0): FishSkinId {
+  if (isFishSkin(storedId) && isSkinUnlocked(storedId, totalCleared, seed)) return storedId;
   return DEFAULT_FISH_SKIN;
 }
 
-export function readCachedJourneyCleared(): number {
+export function readCachedJourneyProgress(): { cleared: number; seed: number } {
   const cached = readCache<JourneyStats>('journey');
-  if (!cached || typeof cached.seconds !== 'number') return 0;
-  return journeyState(cached.seconds).cleared;
+  if (!cached || typeof cached.seconds !== 'number') return { cleared: 0, seed: 0 };
+  return {
+    cleared: journeyState(cached.seconds).totalCleared,
+    seed: typeof cached.seed === 'number' ? cached.seed : 0,
+  };
 }
 
-export function readFishSkin(cleared?: number): FishSkinId {
+export function readCachedJourneyCleared(): number {
+  return readCachedJourneyProgress().cleared;
+}
+
+export function readFishSkin(totalCleared?: number, seed?: number): FishSkinId {
   if (typeof window === 'undefined') return DEFAULT_FISH_SKIN;
   try {
     const raw = window.localStorage.getItem(FISH_SKIN_KEY);
-    return resolveFishSkin(raw, cleared ?? readCachedJourneyCleared());
+    if (totalCleared !== undefined && seed !== undefined) {
+      return resolveFishSkin(raw, totalCleared, seed);
+    }
+    const cached = readCachedJourneyProgress();
+    return resolveFishSkin(raw, totalCleared ?? cached.cleared, seed ?? cached.seed);
   } catch {
     return DEFAULT_FISH_SKIN;
   }
 }
 
-export function saveFishSkin(id: FishSkinId | string, cleared?: number): boolean {
+export function saveFishSkin(id: FishSkinId | string, totalCleared?: number, seed = 0): boolean {
   if (!isFishSkin(id)) return false;
-  if (cleared !== undefined && !isSkinUnlocked(id, cleared)) return false;
+  if (totalCleared !== undefined && !isSkinUnlocked(id, totalCleared, seed)) return false;
   if (typeof window === 'undefined') return true;
   try {
     window.localStorage.setItem(FISH_SKIN_KEY, id);
@@ -171,15 +263,19 @@ export function saveSkinUnlockSeen(cleared: number): void {
  * - 首次无记录仅记录当前水位，不向老进度补弹；
  * - 有跨关且解锁了新款木鱼时更新水位并返回最新解锁款。
  */
-export function checkNewSkinUnlock(cleared: number, skins: readonly FishSkin[] = FISH_SKINS): FishSkin | null {
-  const current = Math.max(0, Math.floor(cleared));
+export function checkNewSkinUnlock(
+  totalCleared: number,
+  seed = 0,
+  skins: readonly FishSkin[] = FISH_SKINS,
+): FishSkin | null {
+  const current = Math.max(0, Math.floor(totalCleared));
   const seen = readSkinUnlockSeen();
   if (seen === null) {
     saveSkinUnlockSeen(current);
     return null;
   }
   if (current <= seen) return null;
-  const newly = getNewlyUnlockedFishSkins(seen, current, skins);
+  const newly = getNewlyUnlockedFishSkins(seen, current, seed, skins);
   saveSkinUnlockSeen(current);
   return newly.length > 0 ? newly[newly.length - 1] : null;
 }
