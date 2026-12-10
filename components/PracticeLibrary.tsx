@@ -353,7 +353,7 @@ export function PracticeLibrary() {
         <button type="button" className={styles.rowMain} disabled={busy} onClick={() => startPractice(item)}>
           <div className={styles.rowTitleLine}>
             <h2 className={styles.contentTitle}>{item.name}</h2>
-            {item.visibility === 'public' && <span className={styles.publicBadge} title="已公开到广场" aria-label="已公开">P</span>}
+            {item.visibility === 'public' && <span className={styles.publicBadge} title="已公开到发现" aria-label="已公开">P</span>}
           </div>
           <p className={`${styles.rowMeta} ${isRunning(item) ? styles.rowMetaRunning : ''}`}>
             {item.targetKind === 'time'

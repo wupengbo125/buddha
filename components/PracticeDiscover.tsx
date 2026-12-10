@@ -116,7 +116,7 @@ function DiscoveryList() {
   return (
     <main className={`page ${styles.root}`}>
       <header className="page-header">
-        <div><p className="eyebrow">公开内容</p><h1 className="page-title">广场</h1></div>
+        <div><p className="eyebrow">公开内容</p><h1 className="page-title">发现</h1></div>
         <Link href="/practices" className="icon-button" title="我的发愿" aria-label="我的发愿"><Library size={22} /></Link>
       </header>
       <form className={styles.searchBar} onSubmit={(event) => { event.preventDefault(); setQuery(search.trim()); setPage(1); }} role="search">
@@ -305,7 +305,7 @@ function PublicDetail({ id }: { id: string }) {
   return (
     <main className={`page ${styles.root}`}>
       <div className={styles.detailNav}>
-        <Link href="/discover" className={styles.textLink}><ArrowLeft size={17} />广场</Link>
+        <Link href="/discover" className={styles.textLink}><ArrowLeft size={17} />发现</Link>
         <Link href="/practices" className="icon-button" title="我的发愿" aria-label="我的发愿"><Library size={20} /></Link>
       </div>
       {loading ? (
@@ -316,7 +316,7 @@ function PublicDetail({ id }: { id: string }) {
         <section className="empty-state">
           <h1 className={styles.unavailableTitle}>{loadError}</h1>
           {!unavailable && <button type="button" className="secondary-button" onClick={() => setRevision((value) => value + 1)}><RefreshCw size={17} />重试</button>}
-          <Link className={styles.textLink} href="/discover">返回广场</Link>
+          <Link className={styles.textLink} href="/discover">返回发现</Link>
         </section>
       ) : content && (content.available === false ? (
         <section className="empty-state">

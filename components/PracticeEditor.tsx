@@ -132,12 +132,12 @@ export function PracticeEditor({
             {editingItem && (
               <div className={styles.pubRow}>
                 <div className={styles.grow}>
-                  <p className={styles.pubTitle}>公开到广场</p>
+                  <p className={styles.pubTitle}>公开到发现</p>
                   <p className={styles.meta}>
                     {editingItem.visibility === 'rejected' ? '上次审核未通过，改完再打开这里重新送审'
                       : editingItem.visibility === 'pending' ? '正在审核，关掉就是撤回'
-                      : editingItem.visibility === 'public' ? '同修能在广场看到这一页'
-                      : '打开后送审，通过就在广场出现'}
+                      : editingItem.visibility === 'public' ? '同修能在发现页看到这一页'
+                      : '打开后送审，通过就在发现页出现'}
                   </p>
                 </div>
                 <button
@@ -146,7 +146,7 @@ export function PracticeEditor({
                   data-status={editingItem.visibility}
                   role="switch"
                   aria-checked={editingItem.visibility === 'public' || editingItem.visibility === 'pending'}
-                  aria-label={`${editingItem.name} 是否公开到广场`}
+                  aria-label={`${editingItem.name} 是否公开到发现`}
                   disabled={busy}
                   onClick={() => onTogglePublish(editingItem, editingItem.visibility === 'public' || editingItem.visibility === 'pending' ? 'unpublish' : 'publish')}
                 >

@@ -8,7 +8,7 @@ const items = [
   { href: '/', label: '念诵', icon: CircleDot },
   { href: '/practices', label: '发愿', icon: BookOpen },
   { href: '/journey', label: '西游', icon: Mountain },
-  { href: '/discover', label: '广场', icon: Compass },
+  { href: '/discover', label: '发现', icon: Compass },
   { href: '/settings', label: '设置', icon: SlidersHorizontal },
 ];
 
