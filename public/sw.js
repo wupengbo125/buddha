@@ -1,5 +1,5 @@
 // Service Worker：整页离线可用。数据不缓存（走网络 + 页面自己的本地缓存）。
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = `buddha-${VERSION}`;
 const PRECACHE = [
   '/',
@@ -10,6 +10,12 @@ const PRECACHE = [
   '/wooden-fish-jade.png',
   '/wooden-fish-obsidian.png',
   '/wooden-fish-gilded.png',
+  '/wooden-fish-sandalwood.png',
+  '/wooden-fish-celadon.png',
+  '/wooden-fish-mother-of-pearl.png',
+  '/wooden-fish-cloisonne.png',
+  '/wooden-fish-snow-jade.png',
+  '/wooden-fish-dunhuang.png',
   '/wooden-fish.wav',
   '/bowl-low.wav',
   '/lotus.png',

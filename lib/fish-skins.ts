@@ -21,6 +21,12 @@ export const FISH_SKINS = [
   { id: 'jade', name: '翡翠白玉', tier: '史诗', desc: '羊脂玉质，温润生光', src: '/wooden-fish-jade.png' },
   { id: 'obsidian', name: '墨曜黑金', tier: '传说', desc: '玄石描金，沉稳庄严', src: '/wooden-fish-obsidian.png' },
   { id: 'gilded', name: '佛光鎏金', tier: '至臻', desc: '金身法器，光明圆满', src: '/wooden-fish-gilded.png' },
+  { id: 'sandalwood', name: '紫檀素心', tier: '精工', desc: '小叶紫檀整雕，素麻禅垫', src: '/wooden-fish-sandalwood.png' },
+  { id: 'celadon', name: '青瓷冰裂', tier: '典藏', desc: '宋官窑天青釉，金丝开片', src: '/wooden-fish-celadon.png' },
+  { id: 'mother-of-pearl', name: '螺钿夜月', tier: '典藏', desc: '大漆嵌贝，虹彩流光', src: '/wooden-fish-mother-of-pearl.png' },
+  { id: 'cloisonne', name: '景泰掐丝', tier: '史诗', desc: '孔雀蓝珐琅，金丝莲纹', src: '/wooden-fish-cloisonne.png' },
+  { id: 'snow-jade', name: '寒山雪玉', tier: '史诗', desc: '冰种羊脂玉，淡墨山岚', src: '/wooden-fish-snow-jade.png' },
+  { id: 'dunhuang', name: '敦煌藻井', tier: '传说', desc: '青金泥金壁画，盛唐藻井', src: '/wooden-fish-dunhuang.png' },
 ] as const satisfies readonly FishSkin[];
 
 export type FishSkinId = (typeof FISH_SKINS)[number]['id'];

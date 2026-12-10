@@ -46,12 +46,15 @@ describe('fish skin unlock progression', () => {
     expect(getUnlockedFishSkins(3).map((s) => s.id)).toEqual(['classic', 'crystal']);
     expect(getUnlockedFishSkins(4).map((s) => s.id)).toEqual(['classic', 'crystal', 'jade']);
     expect(getUnlockedFishSkins(6).map((s) => s.id)).toEqual(['classic', 'crystal', 'jade', 'obsidian']);
-    expect(getUnlockedFishSkins(8).map((s) => s.id)).toEqual(FISH_SKINS.map((s) => s.id));
+    expect(getUnlockedFishSkins(8).map((s) => s.id)).toEqual(['classic', 'crystal', 'jade', 'obsidian', 'gilded']);
+    expect(getUnlockedFishSkins(10).map((s) => s.id)).toEqual(['classic', 'crystal', 'jade', 'obsidian', 'gilded', 'sandalwood']);
+    expect(getUnlockedFishSkins(20).map((s) => s.id)).toEqual(FISH_SKINS.map((s) => s.id));
 
     expect(getNextLockedFishSkin(0)).toMatchObject({ unlockLevel: 3, requiredCleared: 2 });
     expect(getNextLockedFishSkin(1)).toMatchObject({ unlockLevel: 3, requiredCleared: 2 });
     expect(getNextLockedFishSkin(2)).toMatchObject({ unlockLevel: 5, requiredCleared: 4 });
-    expect(getNextLockedFishSkin(8)).toBeNull();
+    expect(getNextLockedFishSkin(8)).toMatchObject({ unlockLevel: 11, requiredCleared: 10 });
+    expect(getNextLockedFishSkin(20)).toBeNull();
   });
 
   it('scales cleanly to 20 skins across 40 journey levels and respects custom unlockLevel', () => {
