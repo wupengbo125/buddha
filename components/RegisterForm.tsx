@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { siteName, siteSubtitle } from '@/lib/brand';
+import { siteName, siteSubtitle, storageNamespace } from '@/lib/brand';
 
 /** 注册页：只有用户名 / 密码表单与错误提示，不验证邮箱，无导航。 */
 export function RegisterForm() {
@@ -28,6 +28,7 @@ export function RegisterForm() {
         setLoading(false);
         return;
       }
+      try { localStorage.setItem(`${storageNamespace}:username`, username.trim()); } catch {}
       window.location.assign('/');
     } catch {
       setError('网络错误，请重试');

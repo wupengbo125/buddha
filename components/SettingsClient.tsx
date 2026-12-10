@@ -2,8 +2,27 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut } from 'lucide-react';
+import {
+  Bell,
+  ChevronDown,
+  ChevronRight,
+  Globe,
+  MessageSquare,
+  Moon,
+  Palette as PaletteIcon,
+  Sparkles,
+  Sun,
+} from 'lucide-react';
 import { api } from '@/lib/api';
+import { siteName, siteSubtitle, storageNamespace } from '@/lib/brand';
+import {
+  DEFAULT_FISH_SKIN,
+  FISH_SKINS,
+  getFishSkin,
+  readFishSkin,
+  saveFishSkin,
+  type FishSkinId,
+} from '@/lib/fish-skins';
 import {
   DEFAULT_PALETTE,
   PALETTES,
@@ -28,20 +47,32 @@ import {
   type Settings,
 } from '@/lib/settings';
 
+type SectionKey = 'skin' | 'theme' | 'palette' | 'caption' | 'attention' | 'timezone';
+
 export function SettingsClient() {
   const router = useRouter();
   const [settings, setSettings] = useState<Settings>(defaultSettings());
   const [theme, setTheme] = useState<Theme>('system');
   const [palette, setPalette] = useState<Palette>(DEFAULT_PALETTE);
+  const [skin, setSkin] = useState<FishSkinId>(DEFAULT_FISH_SKIN);
+  const [username, setUsername] = useState('修行者');
   const [systemDark, setSystemDark] = useState(false);
   const [busy, setBusy] = useState(false);
   const [timeZoneInput, setTimeZoneInput] = useState('Asia/Shanghai');
   const [error, setError] = useState('');
   const [timeZoneSaved, setTimeZoneSaved] = useState(false);
+  const [openKey, setOpenKey] = useState<SectionKey | null>(null);
 
   useEffect(() => {
-    setSettings(loadSettings());
-    setTimeZoneInput(loadSettings().timeZone);
+    const loaded = loadSettings();
+    setSettings(loaded);
+    setTimeZoneInput(loaded.timeZone);
+    try {
+      const savedName = localStorage.getItem(`${storageNamespace}:username`);
+      if (savedName) setUsername(savedName);
+    } catch {}
+    setSkin(readFishSkin());
+
     const t = readTheme();
     const p = readPalette();
     applyTheme(t);
@@ -50,8 +81,6 @@ export function SettingsClient() {
     setPalette(p);
     setSystemDark(resolveTheme('system') === 'dark');
 
-    // 系统主题切换 / standalone 回到前台时重新应用：显式值不依赖 prefers-color-scheme，
-    // system 模式下强制一次 reflow，补正 iOS PWA 里冻结的媒体查询。
     const sync = () => {
       const cur = readTheme();
       const curPalette = readPalette();
@@ -68,7 +97,7 @@ export function SettingsClient() {
         : null;
     if (mq) {
       if (typeof mq.addEventListener === 'function') mq.addEventListener('change', sync);
-      else mq.addListener(sync); // 旧 Safari
+      else mq.addListener(sync);
     }
     document.addEventListener('visibilitychange', sync);
     return () => {
@@ -104,7 +133,19 @@ export function SettingsClient() {
     setPalette(p);
   };
 
+  const changeSkin = (id: FishSkinId) => {
+    saveFishSkin(id);
+    setSkin(id);
+  };
+
+  const toggle = (key: SectionKey) => {
+    setOpenKey((cur) => (cur === key ? null : key));
+  };
+
   const effectiveDark = theme === 'dark' || (theme === 'system' && systemDark);
+  const currentSkin = getFishSkin(skin);
+  const currentPalette = PALETTES.find((item) => item.id === palette) ?? PALETTES[0];
+  const themeLabel = theme === 'system' ? `跟随系统（${systemDark ? '深色' : '浅色'}）` : theme === 'light' ? '浅色' : '深色';
 
   const logout = async () => {
     setBusy(true);
@@ -129,77 +170,217 @@ export function SettingsClient() {
   };
 
   return (
-    <main className="page">
-      <header className="page-header">
-        <div><p className="eyebrow">偏好与账号</p><h1 className="page-title">设置</h1></div>
+    <main className="page mine-page">
+      <header className="mine-topbar">
+        <h1>我的</h1>
       </header>
 
-      <section className="section">
-        <h2 className="section-title">念诵</h2>
-        <label className="block py-4">
-          <span className="mb-4 flex justify-between text-sm"><span>字幕停留</span><span className="tabular-nums text-accent">{settings.captionMs / 1000} 秒</span></span>
-          <input type="range" min={CAPTION_MIN_MS} max={CAPTION_MAX_MS} step={100} value={settings.captionMs}
-            onChange={(event) => patch({ captionMs: Number(event.target.value) })} className="h-8 w-full accent-[rgb(var(--c-accent))]" />
-        </label>
-        <label className="mt-3 block">
-          <span className="field-label">每日计数时区</span>
-          <input type="text" value={timeZoneInput} onChange={(event) => { setTimeZoneInput(event.target.value); setTimeZoneSaved(false); }} onBlur={saveTimeZone}
-            onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} list="timezone-list" className="field" />
-          <datalist id="timezone-list"><option value="Asia/Shanghai" /><option value="Asia/Tokyo" /><option value="UTC" /><option value="America/Los_Angeles" /></datalist>
-        </label>
-        <div className="mt-5">
-          <label className="field-label" htmlFor="attention-level">别走神（分钟，填 0 = 关）</label>
-          <input id="attention-level" className="field" type="number" min={0} max={600} step={1} inputMode="numeric" value={settings.attentionLevel}
-            onChange={(event) => patch({ attentionLevel: Number(event.target.value) })} />
-          <p className="mt-2 text-xs text-muted">填 N：每隔大约 N 分钟的 80%–120% 随机出现一朵小莲花，位置也在木鱼周围随机；点掉才继续，没点掉时不计时、不计数。填 0 关闭。</p>
+      <section className="mine-group" aria-label="账号信息">
+        <button
+          type="button"
+          className="mine-row mine-profile"
+          onClick={() => router.push('/practices')}
+        >
+          <span className="mine-avatar" aria-hidden="true">{username.slice(0, 1).toUpperCase()}</span>
+          <span className="mine-row-title">
+            <span className="block font-medium">{username}</span>
+            <span className="block text-xs text-muted mt-0.5">查看我的发愿与统计</span>
+          </span>
+          <ChevronRight size={18} className="mine-row-chevron" />
+        </button>
+      </section>
+
+      <section className="mine-group" aria-label="外观与皮肤">
+        <div className="mine-item">
+          <button type="button" className="mine-row" aria-expanded={openKey === 'skin'} onClick={() => toggle('skin')}>
+            <Sparkles size={18} className="mine-row-icon" />
+            <span className="mine-row-title">木鱼皮肤</span>
+            <span className="mine-row-value">
+              <img src={currentSkin.src} alt="" className="skin-mini" />
+              <span>{currentSkin.name}</span>
+            </span>
+            <ChevronDown size={17} className="mine-row-chevron" data-open={openKey === 'skin'} />
+          </button>
+          {openKey === 'skin' && (
+            <div className="mine-panel">
+              <div className="skin-grid" role="group" aria-label="木鱼皮肤">
+                {FISH_SKINS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="skin-card"
+                    aria-pressed={skin === item.id}
+                    onClick={() => changeSkin(item.id)}
+                  >
+                    <span className="skin-tier">{item.tier}</span>
+                    <img src={item.src} alt="" className="skin-thumb" />
+                    <span className="skin-name">{item.name}</span>
+                    <span className="skin-desc">{item.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-        {error && <p className="error-message" role="alert">{error}</p>}
-        {timeZoneSaved && !error && <p className="mt-3 text-xs text-muted" role="status">时区已保存</p>}
+
+        <div className="mine-item">
+          <button type="button" className="mine-row" aria-expanded={openKey === 'palette'} onClick={() => toggle('palette')}>
+            <PaletteIcon size={18} className="mine-row-icon" />
+            <span className="mine-row-title">主题色</span>
+            <span className="mine-row-value">
+              <span
+                className="palette-swatch"
+                style={{ width: 14, height: 14, backgroundColor: effectiveDark ? currentPalette.dark : currentPalette.light }}
+                aria-hidden="true"
+              />
+              <span>{currentPalette.label}</span>
+            </span>
+            <ChevronDown size={17} className="mine-row-chevron" data-open={openKey === 'palette'} />
+          </button>
+          {openKey === 'palette' && (
+            <div className="mine-panel">
+              <div className="palette-grid" role="group" aria-label="主题色">
+                {PALETTES.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="palette-option"
+                    onClick={() => changePalette(item.id)}
+                    aria-pressed={palette === item.id}
+                  >
+                    <span className="palette-swatch" style={{ backgroundColor: effectiveDark ? item.dark : item.light }} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="mine-item">
+          <button type="button" className="mine-row" aria-expanded={openKey === 'theme'} onClick={() => toggle('theme')}>
+            {effectiveDark ? <Moon size={18} className="mine-row-icon" /> : <Sun size={18} className="mine-row-icon" />}
+            <span className="mine-row-title">外观模式</span>
+            <span className="mine-row-value">{themeLabel}</span>
+            <ChevronDown size={17} className="mine-row-chevron" data-open={openKey === 'theme'} />
+          </button>
+          {openKey === 'theme' && (
+            <div className="mine-panel">
+              <div className="segmented" role="group" aria-label="外观模式">
+                {(['system', 'light', 'dark'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => changeTheme(t)}
+                    aria-pressed={theme === t}
+                  >
+                    {t === 'system' ? '跟随系统' : t === 'light' ? '浅色' : '深色'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
-      <section className="section">
-        <h2 className="section-title">外观</h2>
-          <div className="segmented" role="group" aria-label="外观模式">
-            {(['system', 'light', 'dark'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => changeTheme(t)}
-                aria-pressed={theme === t}
-              >
-                {t === 'system' ? '跟随系统' : t === 'light' ? '浅色' : '深色'}
-              </button>
-            ))}
-          </div>
-          {theme === 'system' && <p className="mt-3 text-xs text-muted">当前为{systemDark ? '深色' : '浅色'}</p>}
-          <p className="field-label mt-6">主题色</p>
-          <div className="palette-grid" role="group" aria-label="主题色">
-            {PALETTES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="palette-option"
-                onClick={() => changePalette(item.id)}
-                aria-pressed={palette === item.id}
-              >
-                <span className="palette-swatch" style={{ backgroundColor: effectiveDark ? item.dark : item.light }} aria-hidden="true" />
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </div>
+      <section className="mine-group" aria-label="念诵偏好">
+        <div className="mine-item">
+          <button type="button" className="mine-row" aria-expanded={openKey === 'caption'} onClick={() => toggle('caption')}>
+            <MessageSquare size={18} className="mine-row-icon" />
+            <span className="mine-row-title">字幕停留</span>
+            <span className="mine-row-value tabular-nums">{settings.captionMs / 1000} 秒</span>
+            <ChevronDown size={17} className="mine-row-chevron" data-open={openKey === 'caption'} />
+          </button>
+          {openKey === 'caption' && (
+            <div className="mine-panel">
+              <input
+                type="range"
+                aria-label="字幕停留时间"
+                min={CAPTION_MIN_MS}
+                max={CAPTION_MAX_MS}
+                step={100}
+                value={settings.captionMs}
+                onChange={(event) => patch({ captionMs: Number(event.target.value) })}
+                className="h-8 w-full accent-[rgb(var(--c-accent))]"
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="mine-item">
+          <button type="button" className="mine-row" aria-expanded={openKey === 'attention'} onClick={() => toggle('attention')}>
+            <Bell size={18} className="mine-row-icon" />
+            <span className="mine-row-title">别走神提醒</span>
+            <span className="mine-row-value tabular-nums">
+              {settings.attentionLevel === 0 ? '已关闭' : `约 ${settings.attentionLevel} 分钟`}
+            </span>
+            <ChevronDown size={17} className="mine-row-chevron" data-open={openKey === 'attention'} />
+          </button>
+          {openKey === 'attention' && (
+            <div className="mine-panel">
+              <label className="field-label" htmlFor="attention-level">提醒间隔（分钟，填 0 关闭）</label>
+              <input
+                id="attention-level"
+                className="field"
+                type="number"
+                min={0}
+                max={600}
+                step={1}
+                inputMode="numeric"
+                value={settings.attentionLevel}
+                onChange={(event) => patch({ attentionLevel: Number(event.target.value) })}
+              />
+              <p className="mt-2 text-xs text-muted">
+                每隔大约 N 分钟的 80%–120% 随机出现一朵小莲花，点掉才继续，没点掉时不计时、不计数。
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="mine-item">
+          <button type="button" className="mine-row" aria-expanded={openKey === 'timezone'} onClick={() => toggle('timezone')}>
+            <Globe size={18} className="mine-row-icon" />
+            <span className="mine-row-title">每日计数时区</span>
+            <span className="mine-row-value">{settings.timeZone}</span>
+            <ChevronDown size={17} className="mine-row-chevron" data-open={openKey === 'timezone'} />
+          </button>
+          {openKey === 'timezone' && (
+            <div className="mine-panel">
+              <input
+                type="text"
+                aria-label="每日计数时区"
+                value={timeZoneInput}
+                onChange={(event) => { setTimeZoneInput(event.target.value); setTimeZoneSaved(false); }}
+                onBlur={saveTimeZone}
+                onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
+                list="timezone-list"
+                className="field"
+              />
+              <datalist id="timezone-list">
+                <option value="Asia/Shanghai" />
+                <option value="Asia/Tokyo" />
+                <option value="UTC" />
+                <option value="America/Los_Angeles" />
+              </datalist>
+              {error && <p className="error-message" role="alert">{error}</p>}
+              {timeZoneSaved && !error && <p className="mt-2 text-xs text-muted" role="status">时区已保存</p>}
+            </div>
+          )}
+        </div>
       </section>
 
-      <section className="section">
-      <h2 className="section-title">账号</h2>
       <button
         type="button"
         onClick={() => void logout()}
         disabled={busy}
-        className="secondary-button w-full"
+        className="mine-logout"
       >
-        <LogOut size={18} /> 退出登录
+        退出登录
       </button>
-      </section>
+
+      <footer className="mine-footer">
+        <p>{siteName} · {siteSubtitle}</p>
+      </footer>
     </main>
   );
 }

@@ -1,14 +1,31 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_FISH_SKIN, getFishSkin, readFishSkin, type FishSkinId } from '@/lib/fish-skins';
 
 interface Ripple {
   id: number;
 }
 
-export function WoodenFish({ onTap, disabled }: { onTap: () => void; disabled?: boolean }) {
+export function WoodenFish({ onTap, disabled, skinId }: { onTap: () => void; disabled?: boolean; skinId?: FishSkinId }) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
+  const [skin, setSkin] = useState<FishSkinId>(skinId ?? DEFAULT_FISH_SKIN);
   const seq = useRef(0);
+
+  useEffect(() => {
+    if (skinId) {
+      setSkin(skinId);
+      return;
+    }
+    const sync = () => setSkin(readFishSkin());
+    sync();
+    window.addEventListener('buddha:fish-skin-change', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('buddha:fish-skin-change', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [skinId]);
 
   const handle = () => {
     if (disabled) return;
@@ -17,6 +34,8 @@ export function WoodenFish({ onTap, disabled }: { onTap: () => void; disabled?: 
     setRipples((r) => [...r, { id }]);
     window.setTimeout(() => setRipples((r) => r.filter((x) => x.id !== id)), 680);
   };
+
+  const currentSkin = getFishSkin(skin);
 
   return (
     <button
@@ -32,7 +51,7 @@ export function WoodenFish({ onTap, disabled }: { onTap: () => void; disabled?: 
           className="fish-ripple"
         />
       ))}
-      <img src="/wooden-fish.png" width={720} height={720} alt="" draggable={false} />
+      <img src={currentSkin.src} width={720} height={720} alt="" draggable={false} />
     </button>
   );
 }

@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CircleDot, SlidersHorizontal, BookOpen, Compass, Mountain } from 'lucide-react';
+import { CircleDot, User, BookOpen, Compass, Mountain } from 'lucide-react';
 
 const items = [
   { href: '/', label: '念诵', icon: CircleDot },
   { href: '/practices', label: '发愿', icon: BookOpen },
   { href: '/journey', label: '西游', icon: Mountain },
   { href: '/discover', label: '发现', icon: Compass },
-  { href: '/settings', label: '设置', icon: SlidersHorizontal },
+  { href: '/settings', label: '我的', icon: User },
 ];
 
 export function Nav() {

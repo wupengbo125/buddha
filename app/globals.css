@@ -207,6 +207,41 @@
   .palette-swatch { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--c-line); flex-shrink: 0; }
   .login-page { display: flex; min-height: 100dvh; flex-direction: column; justify-content: center; padding: 48px 32px; background: radial-gradient(ellipse at 50% 18%, rgb(var(--c-accent) / .05), transparent 55%); }
   .login-art { width: 160px; height: 160px; object-fit: contain; margin: 0 auto 24px; }
+
+  /* ── 「我的」分组卡片与折叠面板 ── */
+  .mine-page { padding-top: calc(18px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 14px; }
+  .mine-topbar { text-align: center; padding: 4px 0 6px; font-size: 17px; font-weight: 600; color: rgb(var(--c-ink)); }
+  .mine-group { border-radius: 14px; background: rgb(var(--c-surface)); border: 1px solid var(--c-line); overflow: hidden; }
+  .mine-profile { display: flex; align-items: center; gap: 14px; padding: 16px; }
+  .mine-avatar { width: 44px; height: 44px; border-radius: 50%; background: rgb(var(--c-accent)); color: rgb(var(--c-bg)); font-size: 18px; font-weight: 600; display: grid; place-items: center; flex-shrink: 0; }
+  .mine-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 12px 16px; background: none; border: 0; color: rgb(var(--c-ink)); font-size: 15px; text-align: left; transition: background 140ms ease; }
+  .mine-row:hover { background: rgb(var(--c-ink) / .03); }
+  .mine-row:active { background: rgb(var(--c-ink) / .06); }
+  .mine-item + .mine-item { border-top: 1px solid var(--c-line); }
+  .mine-row-icon { color: rgb(var(--c-ink-soft)); flex-shrink: 0; }
+  .mine-row-title { flex: 1; min-width: 0; }
+  .mine-row-value { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: rgb(var(--c-muted)); max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mine-row-chevron { color: rgb(var(--c-muted)); flex-shrink: 0; transition: transform 180ms ease; }
+  .mine-row-chevron[data-open='true'] { transform: rotate(180deg); }
+  .mine-panel { padding: 4px 16px 16px; animation: arrive 180ms ease-out; }
+  .mine-panel .segmented, .mine-panel .field { background: rgb(var(--c-bg) / .85); }
+  .mine-panel .palette-option { background: rgb(var(--c-bg) / .65); }
+  .mine-panel .palette-option[aria-pressed='true'] { background: rgb(var(--c-accent-soft) / .7); }
+  .mine-logout { width: 100%; min-height: 52px; border-radius: 14px; background: rgb(var(--c-surface)); border: 1px solid var(--c-line); color: rgb(var(--c-danger)); font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 140ms ease, transform 120ms ease; }
+  .mine-logout:active:not(:disabled) { transform: scale(.98); }
+  .mine-footer { margin-top: 12px; text-align: center; font-size: 11.5px; color: rgb(var(--c-muted)); line-height: 1.7; }
+
+  /* ── 木鱼皮肤选择器 ── */
+  .skin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .skin-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 10px; border-radius: 12px; border: 1px solid var(--c-line); background: rgb(var(--c-bg) / .7); transition: border-color 150ms ease, background 150ms ease, transform 120ms ease; }
+  .skin-card:active { transform: scale(.97); }
+  .skin-card[aria-pressed='true'] { border-color: rgb(var(--c-accent)); background: rgb(var(--c-accent-soft) / .55); }
+  .skin-tier { align-self: flex-start; font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--c-line); color: rgb(var(--c-muted)); }
+  .skin-card[aria-pressed='true'] .skin-tier { border-color: rgb(var(--c-accent) / .45); color: rgb(var(--c-accent)); }
+  .skin-thumb { width: 64px; height: 64px; object-fit: contain; }
+  .skin-name { font-size: 13.5px; font-weight: 600; color: rgb(var(--c-ink)); }
+  .skin-desc { font-size: 11px; color: rgb(var(--c-muted)); line-height: 1.4; }
+  .skin-mini { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
 }
 .fish-ripple { position: absolute; inset: 5%; border: 1px solid rgb(var(--c-accent) / .38); border-radius: 50%; pointer-events: none; animation: ripple 620ms ease-out forwards; }
 .caption-float { animation: arrive 180ms ease-out; }

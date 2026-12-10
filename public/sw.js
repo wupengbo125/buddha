@@ -1,7 +1,19 @@
 // Service Worker：整页离线可用。数据不缓存（走网络 + 页面自己的本地缓存）。
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `buddha-${VERSION}`;
-const PRECACHE = ['/', '/icon-192.png', '/icon-512.png', '/wooden-fish.wav', '/bowl-low.wav', '/lotus.png'];
+const PRECACHE = [
+  '/',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/wooden-fish.png',
+  '/wooden-fish-crystal.png',
+  '/wooden-fish-jade.png',
+  '/wooden-fish-obsidian.png',
+  '/wooden-fish-gilded.png',
+  '/wooden-fish.wav',
+  '/bowl-low.wav',
+  '/lotus.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
