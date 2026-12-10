@@ -1,3 +1,4 @@
+import type { JourneyStats } from './journey-stats';
 import type { Counter, ImageView, TapResult } from './types';
 
 export class ApiError extends Error {}
@@ -24,7 +25,7 @@ export const api = {
   me(): Promise<{ authenticated: boolean }> {
     return request('/api/auth/me');
   },
-  journeyStats(): Promise<{ seconds: number; week: number; today: number; month: number }> {
+  journeyStats(): Promise<JourneyStats> {
     return request('/api/journey');
   },
   logout(): Promise<{ ok: boolean }> {
