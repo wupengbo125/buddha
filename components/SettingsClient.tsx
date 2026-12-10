@@ -5,16 +5,21 @@ import { useRouter } from 'next/navigation';
 import {
   Bell,
   ChevronDown,
-  ChevronRight,
+  Crown,
   Globe,
   MessageSquare,
   Moon,
   Palette as PaletteIcon,
   Sparkles,
+  Star,
   Sun,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { siteName, siteSubtitle, storageNamespace } from '@/lib/brand';
+import { readCache, writeCache } from '@/lib/cache';
+import { hm, journeyState } from '@/lib/journey';
+import { journeyRank } from '@/lib/journey-rank';
+import type { JourneyStats } from '@/lib/journey-stats';
 import {
   DEFAULT_FISH_SKIN,
   FISH_SKINS,
@@ -47,7 +52,7 @@ import {
   type Settings,
 } from '@/lib/settings';
 
-type SectionKey = 'skin' | 'theme' | 'palette' | 'caption' | 'attention' | 'timezone';
+type SectionKey = 'profile' | 'skin' | 'theme' | 'palette' | 'caption' | 'attention' | 'timezone';
 
 export function SettingsClient() {
   const router = useRouter();
@@ -56,6 +61,9 @@ export function SettingsClient() {
   const [palette, setPalette] = useState<Palette>(DEFAULT_PALETTE);
   const [skin, setSkin] = useState<FishSkinId>(DEFAULT_FISH_SKIN);
   const [username, setUsername] = useState('修行者');
+  const [nameInput, setNameInput] = useState('修行者');
+  const [nameSaved, setNameSaved] = useState(false);
+  const [journeyStats, setJourneyStats] = useState<JourneyStats | null>(() => readCache<JourneyStats>('journey'));
   const [systemDark, setSystemDark] = useState(false);
   const [busy, setBusy] = useState(false);
   const [timeZoneInput, setTimeZoneInput] = useState('Asia/Shanghai');
@@ -69,9 +77,21 @@ export function SettingsClient() {
     setTimeZoneInput(loaded.timeZone);
     try {
       const savedName = localStorage.getItem(`${storageNamespace}:username`);
-      if (savedName) setUsername(savedName);
+      if (savedName) {
+        setUsername(savedName);
+        setNameInput(savedName);
+      }
     } catch {}
     setSkin(readFishSkin());
+
+    let alive = true;
+    api.journeyStats()
+      .then((next) => {
+        if (!alive) return;
+        setJourneyStats(next);
+        writeCache('journey', next);
+      })
+      .catch(() => {});
 
     const t = readTheme();
     const p = readPalette();
@@ -106,6 +126,7 @@ export function SettingsClient() {
         else mq.removeListener(sync);
       }
       document.removeEventListener('visibilitychange', sync);
+      alive = false;
     };
   }, []);
 
@@ -146,6 +167,13 @@ export function SettingsClient() {
   const currentSkin = getFishSkin(skin);
   const currentPalette = PALETTES.find((item) => item.id === palette) ?? PALETTES[0];
   const themeLabel = theme === 'system' ? `跟随系统（${systemDark ? '深色' : '浅色'}）` : theme === 'light' ? '浅色' : '深色';
+  const jState = journeyState((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
+  const jRank = journeyRank((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
+  const levelSummary = jState.completed
+    ? '已过 40 关 · 功德圆满'
+    : jState.cleared > 0
+      ? `已过 ${jState.cleared} 关 · 第 ${jState.current!.id} 关 ${jState.current!.name}`
+      : `第 ${jState.current!.id} 关 · ${jState.current!.name}`;
 
   const logout = async () => {
     setBusy(true);
@@ -175,19 +203,70 @@ export function SettingsClient() {
         <h1>我的</h1>
       </header>
 
-      <section className="mine-group" aria-label="账号信息">
-        <button
-          type="button"
-          className="mine-row mine-profile"
-          onClick={() => router.push('/practices')}
-        >
-          <span className="mine-avatar" aria-hidden="true">{username.slice(0, 1).toUpperCase()}</span>
-          <span className="mine-row-title">
-            <span className="block font-medium">{username}</span>
-            <span className="block text-xs text-muted mt-0.5">查看我的发愿与统计</span>
-          </span>
-          <ChevronRight size={18} className="mine-row-chevron" />
-        </button>
+      <section className="mine-group" aria-label="个人信息">
+        <div className="mine-item">
+          <button
+            type="button"
+            className="mine-row mine-profile"
+            aria-expanded={openKey === 'profile'}
+            onClick={() => {
+              setNameInput(username);
+              setNameSaved(false);
+              toggle('profile');
+            }}
+          >
+            <span className="mine-avatar" aria-hidden="true">{username.slice(0, 1).toUpperCase()}</span>
+            <span className="mine-row-title">
+              <span className="flex items-center gap-1.5 font-medium">
+                <span>{username}</span>
+                {journeyStats && (jRank.crown > 0 || jRank.sun > 0 || jRank.moon > 0 || jRank.star > 0) && (
+                  <span className="inline-flex items-center gap-0.5 text-accent" aria-label="修行等级">
+                    {Array.from({ length: jRank.crown }, (_, i) => <Crown key={`c-${i}`} size={13} aria-hidden />)}
+                    {Array.from({ length: jRank.sun }, (_, i) => <Sun key={`s-${i}`} size={13} aria-hidden />)}
+                    {Array.from({ length: jRank.moon }, (_, i) => <Moon key={`m-${i}`} size={13} aria-hidden />)}
+                    {Array.from({ length: jRank.star }, (_, i) => <Star key={`t-${i}`} size={13} aria-hidden />)}
+                  </span>
+                )}
+              </span>
+              <span className="block text-xs text-muted mt-0.5">
+                {journeyStats ? levelSummary : '点击修改昵称'}
+              </span>
+            </span>
+            <ChevronDown size={17} className="mine-row-chevron" data-open={openKey === 'profile'} />
+          </button>
+          {openKey === 'profile' && (
+            <div className="mine-panel">
+              <label className="block text-xs text-muted mb-1.5" htmlFor="mine-username-input">修改昵称</label>
+              <form
+                className="field-row"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const trimmed = nameInput.trim() || '修行者';
+                  setUsername(trimmed);
+                  setNameInput(trimmed);
+                  try { localStorage.setItem(`${storageNamespace}:username`, trimmed); } catch {}
+                  setNameSaved(true);
+                }}
+              >
+                <input
+                  id="mine-username-input"
+                  className="field"
+                  value={nameInput}
+                  maxLength={20}
+                  placeholder="输入你的法号或昵称"
+                  onChange={(e) => { setNameInput(e.target.value); setNameSaved(false); }}
+                />
+                <button type="submit" className="ghost-button">保存</button>
+              </form>
+              {nameSaved && <p className="text-xs text-muted mt-1.5">已保存昵称</p>}
+              {journeyStats && (
+                <p className="text-xs text-muted mt-2">
+                  累计修行 {hm(journeyStats.seconds)} · 已过 {jState.cleared} / 40 关
+                </p>
+              )}
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="mine-group" aria-label="外观与皮肤">

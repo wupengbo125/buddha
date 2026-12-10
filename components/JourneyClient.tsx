@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Check, Crown, Lock, Moon, Sparkles, Star, Sun, X } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -70,7 +69,6 @@ export function JourneyClient() {
     <main className={`page ${styles.root}`}>
       <header className="page-header">
         <div><p className="eyebrow">修行里程</p><h1 className="page-title">西游取经</h1></div>
-        <Link href="/practices" className={styles.link}>我的发愿</Link>
       </header>
 
       <div className={styles.rank} aria-label="修行等级">
