@@ -39,6 +39,15 @@ export const FISH_SKINS = [
   { id: 'cloisonne', name: '景泰掐丝', tier: '史诗', desc: '孔雀蓝珐琅，金丝莲纹', src: '/wooden-fish-cloisonne.png' },
   { id: 'snow-jade', name: '寒山雪玉', tier: '史诗', desc: '冰种羊脂玉，淡墨山岚', src: '/wooden-fish-snow-jade.png' },
   { id: 'dunhuang', name: '敦煌藻井', tier: '传说', desc: '青金泥金壁画，盛唐藻井', src: '/wooden-fish-dunhuang.png' },
+  { id: 'amber', name: '琥珀松烟', tier: '精工', desc: '松脂凝烟，暖光内蕴', src: '/wooden-fish-amber.png' },
+  { id: 'moonstone', name: '月魄青岚', tier: '典藏', desc: '月白釉色，青岚云气', src: '/wooden-fish-moonstone.png' },
+  { id: 'bronze', name: '青铜古刹', tier: '史诗', desc: '青铜绿锈，饕餮纹饰', src: '/wooden-fish-bronze.png' },
+  { id: 'coral-jade', name: '珊瑚碧玉', tier: '史诗', desc: '碧玉珊瑚，珍珠嵌边', src: '/wooden-fish-coral-jade.png' },
+  { id: 'agarwood', name: '沉香盘龙', tier: '传说', desc: '沉香整雕，盘龙描金', src: '/wooden-fish-agarwood.png' },
+  { id: 'aurora', name: '极光琉璃', tier: '传说', desc: '琉璃流光，极光内旋', src: '/wooden-fish-aurora.png' },
+  { id: 'astral-wheel', name: '星穹法轮', tier: '传说', desc: '夜空洒金，法轮镇顶', src: '/wooden-fish-astral-wheel.png' },
+  { id: 'lotus', name: '莲华宝相', tier: '至臻', desc: '羊脂白玉，金瓣莲台', src: '/wooden-fish-lotus.png' },
+  { id: 'radiance', name: '无相光明', tier: '至臻', desc: '素玉无相，光明圆满', src: '/wooden-fish-radiance.png' },
 ] as const satisfies readonly FishSkin[];
 
 export type FishSkinId = (typeof FISH_SKINS)[number]['id'];

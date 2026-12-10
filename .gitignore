@@ -30,6 +30,9 @@ yarn-error.log*
 .DS_Store
 *.pem
 
+# 生图原始白底图（抠底后只提交 public/ 里的透明图）
+generated-images/
+
 # vercel
 .vercel
 

@@ -43,8 +43,8 @@ afterEach(() => {
 });
 
 describe('fish skin treasure progression', () => {
-  it('places 7 treasures in round 1 and 3 in round 2, unlocking all 11 skins by cleared=80', () => {
-    expect(FISH_SKINS).toHaveLength(11);
+  it('places 7 treasures in round 1 and 3 in round 2, then 1 per round from round 3', () => {
+    expect(FISH_SKINS).toHaveLength(20);
     expect(getUnlockedFishSkins(0).map((s) => s.id)).toEqual(['classic']);
     expect(getUnlockedFishSkins(1).map((s) => s.id)).toEqual(['classic']);
 
@@ -59,11 +59,18 @@ describe('fish skin treasure progression', () => {
     expect(getUnlockedFishSkins(54)).toHaveLength(9);
     expect(getUnlockedFishSkins(67)).toHaveLength(10);
     expect(getUnlockedFishSkins(79)).toHaveLength(10);
-    expect(getUnlockedFishSkins(80).map((s) => s.id)).toEqual(FISH_SKINS.map((s) => s.id));
+    expect(getUnlockedFishSkins(80)).toHaveLength(11);
+    expect(getUnlockedFishSkins(80).map((s) => s.id)).toEqual(FISH_SKINS.slice(0, 11).map((s) => s.id));
 
     expect(getNextLockedFishSkin(0)).toMatchObject({ round: 1, level: ROUND1_TREASURE_LEVELS[0], requiredCleared: 2 });
     expect(getNextLockedFishSkin(40)).toMatchObject({ round: 2, level: ROUND2_TREASURE_LEVELS[0], requiredCleared: 54 });
-    expect(getNextLockedFishSkin(80)).toBeNull();
+
+    // 第 3 轮起每轮 1 款：通关 2 轮后还有 9 款未解锁，第 3 轮那款落在随机关
+    const next = getNextLockedFishSkin(80);
+    expect(next).not.toBeNull();
+    expect(next).toMatchObject({ round: 3 });
+    expect(next!.requiredCleared).toBe(80 + next!.level);
+    expect(getUnlockedFishSkins(next!.requiredCleared)).toHaveLength(12);
   });
 
   it('places 1 random deterministic skin per round from round 3+ across levels 1..40 without locking to level 40', () => {
