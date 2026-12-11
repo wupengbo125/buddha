@@ -523,3 +523,68 @@
   0% { transform: rotate(var(--spark-deg, 0deg)) translateX(76px) translateY(0) scale(.8); opacity: .7; }
   100% { transform: rotate(var(--spark-deg, 0deg)) translateX(118px) translateY(-42px) scale(1.9); opacity: 0; }
 }
+
+
+/* 木鱼音色选择网格 */
+.sound-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sound-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--c-border) / 0.7);
+  background: rgb(var(--c-surface) / 0.55);
+  color: rgb(var(--c-fg));
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+}
+
+.sound-option:active {
+  transform: scale(0.98);
+}
+
+.sound-option[aria-pressed='true'] {
+  border-color: rgb(var(--c-accent));
+  background: rgb(var(--c-accent) / 0.12);
+}
+
+.sound-option-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.sound-option-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sound-option-size {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgb(var(--c-fg) / 0.08);
+  color: rgb(var(--c-muted));
+  white-space: nowrap;
+}
+
+.sound-option[aria-pressed='true'] .sound-option-size {
+  background: rgb(var(--c-accent) / 0.18);
+  color: rgb(var(--c-accent));
+}
+
+.sound-option-desc {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgb(var(--c-muted));
+}

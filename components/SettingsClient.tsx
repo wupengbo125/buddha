@@ -14,6 +14,7 @@ import {
   Sparkles,
   Star,
   Sun,
+  Volume2,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { siteName, siteSubtitle, storageNamespace } from '@/lib/brand';
@@ -53,6 +54,8 @@ import {
   type Palette,
   type Theme,
 } from '@/lib/theme';
+import { FISH_SOUNDS, getFishSound, resolveFishSound, type FishSoundId } from '@/lib/fish-sounds';
+import { playWoodFish, preloadWoodFishSound } from '@/lib/sound';
 import {
   CAPTION_MIN_MS,
   CAPTION_MAX_MS,
@@ -64,7 +67,7 @@ import {
   type Settings,
 } from '@/lib/settings';
 
-type SectionKey = 'profile' | 'skin' | 'theme' | 'palette' | 'caption' | 'attention' | 'timezone';
+type SectionKey = 'profile' | 'skin' | 'theme' | 'palette' | 'sound' | 'caption' | 'attention' | 'timezone';
 
 export function SettingsClient() {
   const router = useRouter();
@@ -167,6 +170,7 @@ export function SettingsClient() {
       captionMs: p.captionMs !== undefined ? clampCaptionMs(p.captionMs) : clampCaptionMs(settings.captionMs),
       timeZone: p.timeZone !== undefined ? p.timeZone : settings.timeZone,
       soundEnabled: p.soundEnabled !== undefined ? p.soundEnabled : settings.soundEnabled,
+      soundVoice: p.soundVoice !== undefined ? resolveFishSound(p.soundVoice) : resolveFishSound(settings.soundVoice),
       attentionLevel: p.attentionLevel !== undefined ? clampAttentionLevel(p.attentionLevel) : clampAttentionLevel(settings.attentionLevel),
     };
     setSettings(next);
@@ -184,6 +188,13 @@ export function SettingsClient() {
     savePalette(p);
     applyPalette(p);
     setPalette(p);
+  };
+
+  const currentSound = getFishSound(settings.soundVoice);
+
+  const selectSound = (voice: FishSoundId) => {
+    patch({ soundVoice: voice });
+    playWoodFish(voice);
   };
 
   const seed = journeyStats?.seed ?? 0;
@@ -441,7 +452,49 @@ export function SettingsClient() {
         </div>
       </section>
 
-      <section className="mine-group" aria-label="念诵偏好">
+            <section className="mine-group" aria-label="念诵偏好">
+        <div className="mine-item">
+          <button
+            type="button"
+            className="mine-row"
+            aria-expanded={openKey === 'sound'}
+            onClick={() => {
+              const nextOpen = openKey !== 'sound';
+              toggle('sound');
+              if (nextOpen) {
+                for (const item of FISH_SOUNDS) preloadWoodFishSound(item.id);
+              }
+            }}
+          >
+            <Volume2 size={18} className="mine-row-icon" />
+            <span className="mine-row-title">木鱼音色</span>
+            <span className="mine-row-value">{currentSound.name}</span>
+            <ChevronDown size={17} className="mine-row-chevron" data-open={openKey === 'sound'} />
+          </button>
+          {openKey === 'sound' && (
+            <div className="mine-panel">
+              <div className="sound-grid" role="group" aria-label="木鱼音色">
+                {FISH_SOUNDS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="sound-option"
+                    aria-pressed={settings.soundVoice === item.id}
+                    onClick={() => selectSound(item.id)}
+                  >
+                    <span className="sound-option-top">
+                      <span className="sound-option-name">{item.name}</span>
+                      <span className="sound-option-size">{item.size}</span>
+                    </span>
+                    <span className="sound-option-desc">{item.desc}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted">点击即可试听并切换，均为真实木鱼不同木材与尺寸共鸣。</p>
+            </div>
+          )}
+        </div>
+
         <div className="mine-item">
           <button type="button" className="mine-row" aria-expanded={openKey === 'caption'} onClick={() => toggle('caption')}>
             <MessageSquare size={18} className="mine-row-icon" />

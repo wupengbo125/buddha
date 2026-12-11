@@ -1,6 +1,7 @@
-// 字幕时长 / 时区 / 点击音效全局总开关等可持久化设置的常量与 localStorage 读写
+// 字幕时长 / 时区 / 点击音效全局总开关 / 木鱼音色等可持久化设置的常量与 localStorage 读写
 
 import { storageNamespace } from './brand';
+import { DEFAULT_FISH_SOUND, resolveFishSound, type FishSoundId } from './fish-sounds';
 
 export const CAPTION_MIN_MS = 200;
 export const CAPTION_MAX_MS = 10000;
@@ -11,6 +12,8 @@ export interface Settings {
   captionMs: number;
   timeZone: string;
   soundEnabled: boolean; // 全局总开关：false 时任何计数器都不响（一键全关）
+  /** 木鱼音色：不同木材与大小的真实木鱼声。 */
+  soundVoice: FishSoundId;
   /** 别走神：0=关，1/2/3=约 N 分钟的 80%–120% 随机出现一次提醒。 */
   attentionLevel: number;
 }
@@ -28,7 +31,13 @@ export function clampAttentionLevel(value: number): number {
 }
 
 export function defaultSettings(): Settings {
-  return { captionMs: CAPTION_DEFAULT_MS, timeZone: DEFAULT_TIMEZONE, soundEnabled: true, attentionLevel: 0 };
+  return {
+    captionMs: CAPTION_DEFAULT_MS,
+    timeZone: DEFAULT_TIMEZONE,
+    soundEnabled: true,
+    soundVoice: DEFAULT_FISH_SOUND,
+    attentionLevel: 0,
+  };
 }
 
 export function loadSettings(): Settings {
@@ -42,6 +51,7 @@ export function loadSettings(): Settings {
       timeZone: typeof parsed.timeZone === 'string' && parsed.timeZone ? parsed.timeZone : DEFAULT_TIMEZONE,
       // 老数据缺字段时默认开；仅显式 false 才关。
       soundEnabled: parsed.soundEnabled !== false,
+      soundVoice: resolveFishSound(parsed.soundVoice),
       attentionLevel: clampAttentionLevel(Number(parsed.attentionLevel)),
     };
   } catch {
