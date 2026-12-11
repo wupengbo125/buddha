@@ -298,78 +298,143 @@
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* ── 木鱼光相系统：环绕法阵、飘带、檀烟、光束、双环涟漪与微光粒子 ── */
+/* ── 木鱼柔和背光 + 差异化敲击发散光波与专属微粒 ── */
 .fish-stage[data-has-fx='true'] { background: none; }
 .fish-fx {
   position: absolute;
-  inset: -14%;
+  inset: -10%;
   pointer-events: none;
   z-index: 0;
   display: grid;
   place-items: center;
 }
-.fish-fx-compact { inset: -16%; }
+.fish-fx-compact { inset: -14%; }
 .fish-fx-glow {
   position: absolute;
-  inset: 2%;
+  inset: 4%;
   border-radius: 50%;
   animation: auraBreathe 5.2s ease-in-out infinite;
 }
-.fish-fx-svg {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
 .fish-stage > .wooden-fish { position: relative; z-index: 1; }
 
-.fx-spin-slow { transform-origin: 200px 200px; animation: fxSpin 42s linear infinite; }
-.fx-spin-rev { transform-origin: 200px 200px; animation: fxSpinRev 30s linear infinite; }
-.fx-ribbon-a { transform-origin: 200px 200px; animation: fxRibbonA 9s ease-in-out infinite alternate; }
-.fx-ribbon-b { transform-origin: 200px 200px; animation: fxRibbonB 11s ease-in-out infinite alternate; }
-.fx-smoke-1 { animation: fxSmoke 6.4s ease-in-out infinite; }
-.fx-smoke-2 { animation: fxSmoke 7.6s ease-in-out 1.4s infinite; }
-.fx-smoke-3 { animation: fxSmoke 5.8s ease-in-out 2.6s infinite; }
-.fx-twinkle-1 { animation: fxTwinkle 2.8s ease-in-out infinite; }
-.fx-twinkle-2 { animation: fxTwinkle 3.4s ease-in-out .9s infinite; }
-.fx-twinkle-3 { animation: fxTwinkle 3.1s ease-in-out 1.7s infinite; }
-.fx-float-1 { animation: fxFloatUp 4.6s ease-out infinite; }
-.fx-float-2 { animation: fxFloatUp 5.4s ease-out 1.3s infinite; }
-.fx-float-3 { animation: fxFloatUp 4.9s ease-out 2.5s infinite; }
-
-/* 敲击双环声波与逸散微粒 */
+/* 敲击发散光波（按品级与皮肤差异化） */
 .fish-ripple-wrap { position: absolute; inset: 0; pointer-events: none; }
 .wooden-fish[data-skin-tier='epic'] .fish-ripple,
 .wooden-fish[data-skin-tier='legendary'] .fish-ripple,
 .wooden-fish[data-skin-tier='mythic'] .fish-ripple {
   border-width: 1.5px;
-  border-color: color-mix(in srgb, var(--skin-accent, #e5a93c) 72%, transparent);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--skin-accent, #e5a93c) 34%, transparent);
+  border-color: color-mix(in srgb, var(--skin-accent, #e5a93c) 76%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--skin-accent, #e5a93c) 38%, transparent);
 }
 .fish-ripple-echo {
   inset: 2%;
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--skin-accent-soft, #ffffff) 62%, transparent) !important;
-  animation: rippleEcho 760ms ease-out 90ms forwards;
+  border-color: color-mix(in srgb, var(--skin-accent-soft, #ffffff) 66%, transparent) !important;
+  animation: rippleEcho 800ms ease-out 95ms forwards;
   opacity: 0;
 }
+.fish-ripple-third {
+  inset: -2%;
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--skin-accent, #eab338) 52%, transparent) !important;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--skin-accent, #eab338) 44%, transparent);
+  animation: rippleEcho 860ms ease-out 180ms forwards;
+  opacity: 0;
+}
+
+/* 极光幻璃：柔焦虹彩光波 */
+.fish-ripple-wrap[data-effect='aurora'] .fish-ripple {
+  border-width: 3px;
+  filter: blur(2px);
+}
+/* 霓裳梵光：七彩柔光圈 */
+.fish-ripple-wrap[data-effect='prism'] .fish-ripple {
+  border-width: 2px;
+  border-color: transparent !important;
+  background: conic-gradient(from 0deg, #f5a8d8, #9be2ff, #ffe29a, #c6a4ff, #f5a8d8) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  box-shadow: 0 0 22px rgba(216, 142, 240, .35);
+}
+/* 沉香盘龙：柔和暖烟扩散 */
+.fish-ripple-wrap[data-effect='incense'] .fish-ripple {
+  border-width: 2.5px;
+  filter: blur(3px);
+}
+
+/* 敲击发散微粒：按皮肤区分形态与轨迹 */
 .fish-tap-spark {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 5px;
-  height: 5px;
-  margin: -2.5px 0 0 -2.5px;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
   border-radius: 50%;
   background: var(--skin-accent-soft, #ffe28a);
-  box-shadow: 0 0 8px var(--skin-accent, #e5a93c);
-  animation: tapSpark 720ms cubic-bezier(.16, .84, .32, 1) forwards;
+  box-shadow: 0 0 10px var(--skin-accent, #e5a93c);
+  animation: tapSpark 780ms cubic-bezier(.16, .84, .32, 1) forwards;
 }
+/* 莲华仙境 & 敦煌飞天：柔和莲瓣/飞花形态 */
+.fish-tap-spark[data-shape='lotus'],
+.fish-tap-spark[data-shape='dunhuang'] {
+  width: 9px;
+  height: 5px;
+  margin: -2.5px 0 0 -4.5px;
+  border-radius: 999px 0 999px 0;
+  background: linear-gradient(135deg, var(--skin-accent-soft), var(--skin-accent));
+  animation: tapPetal 840ms cubic-bezier(.18, .82, .32, 1) forwards;
+}
+/* 星穹法轮：四角星芒 */
+.fish-tap-spark[data-shape='astral'] {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  background: var(--skin-accent-soft);
+}
+/* 霓裳梵光：七彩菱形棱镜光斑 */
+.fish-tap-spark[data-shape='prism'] {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #f7b8e6, #9be2ff, #ffe29a);
+  animation: tapPrism 820ms cubic-bezier(.16, .84, .32, 1) forwards;
+}
+/* 佛光鎏金：放射金光短芒 */
+.fish-tap-spark[data-shape='sunburst'] {
+  width: 16px;
+  height: 2.5px;
+  margin: -1.25px 0 0 -8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--skin-accent-soft), var(--skin-accent));
+  animation: tapRay 760ms cubic-bezier(.16, .84, .32, 1) forwards;
+}
+/* 极光幻璃：透亮光泡 */
+.fish-tap-spark[data-shape='aurora'] {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, .9), var(--skin-accent) 60%, var(--skin-accent-soft));
+  box-shadow: 0 0 12px var(--skin-accent);
+}
+/* 沉香盘龙：袅袅上升的暖烟光点 */
+.fish-tap-spark[data-shape='incense'] {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: radial-gradient(circle, var(--skin-accent-soft), transparent 72%);
+  filter: blur(2px);
+  animation: tapSmokeRise 860ms ease-out forwards;
+}
+
 .wooden-fish[data-skin-tier='legendary'] img {
-  filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--skin-accent, #e5a93c) 22%, rgba(0, 0, 0, .28)));
+  filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--skin-accent, #e5a93c) 20%, rgba(0, 0, 0, .24)));
 }
 .wooden-fish[data-skin-tier='mythic'] img {
-  filter: drop-shadow(0 12px 26px color-mix(in srgb, var(--skin-accent, #eab338) 32%, rgba(0, 0, 0, .24)));
+  filter: drop-shadow(0 12px 26px color-mix(in srgb, var(--skin-accent, #eab338) 30%, rgba(0, 0, 0, .2)));
 }
 
 /* 皮肤画廊与解锁卡片 */
@@ -434,42 +499,27 @@
   0%, 100% { opacity: .66; transform: scale(.95); }
   50% { opacity: 1; transform: scale(1.05); }
 }
-@keyframes fxSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-@keyframes fxSpinRev {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
-}
-@keyframes fxRibbonA {
-  0% { transform: rotate(-10deg) scale(.97); opacity: .7; }
-  100% { transform: rotate(12deg) scale(1.03); opacity: 1; }
-}
-@keyframes fxRibbonB {
-  0% { transform: rotate(10deg) scale(1.02); opacity: .68; }
-  100% { transform: rotate(-12deg) scale(.97); opacity: 1; }
-}
-@keyframes fxSmoke {
-  0% { transform: translateY(10px) scaleY(.96); opacity: 0; }
-  25% { opacity: .55; }
-  75% { opacity: .38; }
-  100% { transform: translateY(-18px) scaleY(1.05); opacity: 0; }
-}
-@keyframes fxTwinkle {
-  0%, 100% { opacity: .25; transform: scale(.75); }
-  50% { opacity: 1; transform: scale(1.25); }
-}
-@keyframes fxFloatUp {
-  0% { transform: translateY(12px) scale(.6); opacity: 0; }
-  30% { opacity: .95; }
-  100% { transform: translateY(-56px) scale(1.05); opacity: 0; }
-}
 @keyframes rippleEcho {
-  0% { transform: scale(.86); opacity: .5; }
-  100% { transform: scale(1.28); opacity: 0; }
+  0% { transform: scale(.86); opacity: .56; }
+  100% { transform: scale(1.32); opacity: 0; }
 }
 @keyframes tapSpark {
-  0% { transform: rotate(var(--spark-deg, 0deg)) translateX(92px) scale(1); opacity: .95; }
-  100% { transform: rotate(var(--spark-deg, 0deg)) translateX(158px) scale(.15); opacity: 0; }
+  0% { transform: rotate(var(--spark-deg, 0deg)) translateX(82px) scale(1); opacity: .95; }
+  100% { transform: rotate(var(--spark-deg, 0deg)) translateX(154px) scale(.18); opacity: 0; }
+}
+@keyframes tapPetal {
+  0% { transform: rotate(var(--spark-deg, 0deg)) translateX(80px) rotate(0deg) scale(1); opacity: .95; }
+  100% { transform: rotate(var(--spark-deg, 0deg)) translateX(152px) rotate(65deg) scale(.35); opacity: 0; }
+}
+@keyframes tapPrism {
+  0% { transform: rotate(var(--spark-deg, 0deg)) translateX(82px) rotate(45deg) scale(1.1); opacity: .95; }
+  100% { transform: rotate(var(--spark-deg, 0deg)) translateX(158px) rotate(135deg) scale(.2); opacity: 0; }
+}
+@keyframes tapRay {
+  0% { transform: rotate(var(--spark-deg, 0deg)) translateX(84px) scaleX(.7); opacity: .95; }
+  100% { transform: rotate(var(--spark-deg, 0deg)) translateX(156px) scaleX(1.35); opacity: 0; }
+}
+@keyframes tapSmokeRise {
+  0% { transform: rotate(var(--spark-deg, 0deg)) translateX(76px) translateY(0) scale(.8); opacity: .7; }
+  100% { transform: rotate(var(--spark-deg, 0deg)) translateX(118px) translateY(-42px) scale(1.9); opacity: 0; }
 }

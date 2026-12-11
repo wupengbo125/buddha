@@ -117,7 +117,7 @@ export const FISH_SKINS = [
     name: '琉璃水晶',
     tier: '典藏',
     desc: '晶莹剔透，空灵清澈',
-    src: '/wooden-fish-crystal.png',
+    src: '/skins/fish-crystal.png',
   },
   {
     id: 'cloisonne',
@@ -172,14 +172,14 @@ export const FISH_SKINS = [
     name: '翡翠白玉',
     tier: '典藏',
     desc: '羊脂玉质，温润生光',
-    src: '/wooden-fish-jade.png',
+    src: '/skins/fish-jade.png',
   },
   {
     id: 'gilded',
     name: '佛光鎏金',
     tier: '至臻',
     desc: '金身法器，佛光圣轮普照',
-    src: '/wooden-fish-gilded.png',
+    src: '/skins/fish-gilded.png',
     scene: {
       effect: 'sunburst',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(245, 194, 78, 0.3) 0%, rgba(235, 148, 44, 0.12) 48%, transparent 74%)',
@@ -207,7 +207,7 @@ export const FISH_SKINS = [
     name: '墨曜黑金',
     tier: '传说',
     desc: '玄石描金，曼陀罗金环缓转',
-    src: '/wooden-fish-obsidian.png',
+    src: '/skins/fish-obsidian.png',
     scene: {
       effect: 'mandala',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(226, 178, 92, 0.24) 0%, rgba(120, 92, 46, 0.1) 46%, transparent 72%)',
@@ -240,7 +240,7 @@ export const FISH_SKINS = [
     name: '星穹法轮',
     tier: '传说',
     desc: '星轨金轮转，星尘绕行',
-    src: '/wooden-fish-astral-wheel.png',
+    src: '/skins/fish-astral-wheel.png',
     scene: {
       effect: 'astral',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(108, 144, 240, 0.24) 0%, rgba(236, 190, 96, 0.12) 48%, transparent 72%)',
@@ -286,7 +286,7 @@ export const FISH_SKINS = [
     name: '沉香盘龙',
     tier: '传说',
     desc: '古刹沉香烟，袅袅绕盘龙',
-    src: '/wooden-fish-agarwood.png',
+    src: '/skins/fish-agarwood.png',
     scene: {
       effect: 'incense',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(214, 154, 72, 0.24) 0%, rgba(146, 94, 42, 0.1) 46%, transparent 72%)',
@@ -299,7 +299,7 @@ export const FISH_SKINS = [
     name: '月魄青岚',
     tier: '典藏',
     desc: '月白釉色，青岚云气',
-    src: '/wooden-fish-moonstone.png',
+    src: '/skins/fish-moonstone.png',
   },
 ] as const satisfies readonly FishSkin[];
 

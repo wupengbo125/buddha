@@ -200,7 +200,7 @@ export function JourneyClient() {
               </div>
               <div className="skin-unlock-meta">
                 <span className="skin-tier" data-tier={unlockedTierKey}>{unlockedSkin.tier}</span>
-                {unlockedHasFx && <span className="skin-scene-tag">专属光相</span>}
+                {unlockedHasFx && <span className="skin-scene-tag">专属光波</span>}
                 <span className="skin-unlock-name">{unlockedSkin.name}</span>
               </div>
               <p className="skin-unlock-title">解锁到新的章节，是否启用新的木鱼？</p>

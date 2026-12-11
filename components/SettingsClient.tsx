@@ -321,7 +321,7 @@ export function SettingsClient() {
             <div className="mine-panel">
               <div className="skin-gallery-meta">
                 <span>已解锁 {unlockedSkins.length} / {FISH_SKINS.length} 款</span>
-                <span>传说 / 至臻附带专属环绕光相</span>
+                <span>传说 / 至臻附带专属敲击光波</span>
               </div>
               <div className="skin-grid" role="group" aria-label="木鱼皮肤">
                 {(FISH_SKINS as readonly FishSkin[]).map((item) => {
@@ -353,7 +353,7 @@ export function SettingsClient() {
                         {!unlocked ? (
                           <span className="skin-lock-pill" aria-label="未解锁"><Lock size={11} /></span>
                         ) : hasFx ? (
-                          <span className="skin-scene-tag">专属光相</span>
+                          <span className="skin-scene-tag">专属光波</span>
                         ) : null}
                       </div>
                       <span className="skin-thumb-stage">

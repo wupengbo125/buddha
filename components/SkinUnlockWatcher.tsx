@@ -107,7 +107,7 @@ export function SkinUnlockWatcher() {
 
         <div className="skin-unlock-meta">
           <span className="skin-tier" data-tier={tierKey}>{pending.skin.tier}</span>
-          {hasFx && <span className="skin-scene-tag">专属光相</span>}
+          {hasFx && <span className="skin-scene-tag">专属光波</span>}
           <span className="skin-unlock-name">{pending.skin.name}</span>
         </div>
 
