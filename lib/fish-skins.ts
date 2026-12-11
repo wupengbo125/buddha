@@ -5,17 +5,25 @@ import type { JourneyStats } from './journey-stats';
 
 export type FishSkinTier = '基础' | '精工' | '典藏' | '史诗' | '传说' | '至臻';
 export type FishSkinTierKey = 'basic' | 'craft' | 'collector' | 'epic' | 'legendary' | 'mythic';
+export type FishSkinEffect =
+  | 'glow'
+  | 'mandala'
+  | 'incense'
+  | 'dunhuang'
+  | 'aurora'
+  | 'astral'
+  | 'sunburst'
+  | 'lotus'
+  | 'prism';
 
 export interface FishSkinScene {
-  /** 传说 / 至臻专属全屏场景背景图 */
-  bgImage?: string;
-  /** 史诗微光氛围底色，或背景图加载前的氛围底色 */
+  /** 环绕木鱼的舞台光相特效类型 */
+  effect: FishSkinEffect;
+  /** 柔和径向氛围光晕（自然融进浅/深底色，不截断上下栏） */
   backdrop: string;
-  /** 覆盖在全屏背景上的柔和渐变遮罩，保证顶部标题与底部计数清晰可读 */
-  scrim?: string;
-  /** 皮肤主题光效色（呼吸光晕 / 敲击涟漪 / 高阶卡片边框） */
+  /** 主光效色（呼吸光晕 / 敲击涟漪 / 法阵线稿 / 高阶卡片边框） */
   accent: string;
-  /** 皮肤辅助光效色（双层光环 / 渐变更柔和的层次） */
+  /** 辅助光效色（双层光环 / 丝带 / 逸散微粒） */
   accentSoft: string;
 }
 
@@ -25,7 +33,7 @@ export interface FishSkin {
   tier: FishSkinTier;
   desc: string;
   src: string;
-  /** 史诗及以上附带氛围光效；传说与至臻附带专属全屏场景背景 */
+  /** 史诗及以上附带周围光相特效；传说与至臻带动态法阵/丝带/微粒与双环敲击回响 */
   scene?: FishSkinScene;
   /** 可选显式指定第几轮解锁（0 表示初始自带；1 起为轮次）。 */
   unlockRound?: number;
@@ -58,15 +66,20 @@ export function skinTierKey(tier: FishSkinTier | string): FishSkinTierKey {
   return TIER_KEYS[tier as FishSkinTier] ?? 'basic';
 }
 
+export function hasSkinStageEffect(skin: FishSkin): boolean {
+  return Boolean(skin.scene && skin.scene.effect !== 'glow');
+}
+
+/** 兼容旧引用：传说与至臻拥有专属环绕动态光相特效。 */
 export function hasSkinSceneBackground(skin: FishSkin): boolean {
-  return Boolean(skin.scene?.bgImage);
+  return hasSkinStageEffect(skin);
 }
 
 /**
- * 20 款木鱼皮肤按品级从低到高排序：
- * - 基础 / 精工 / 典藏：仅更换木鱼本体，保持极简禅意底色
- * - 史诗：木鱼本体 + 专属微光氛围与定制敲击涟漪
- * - 传说 / 至臻：木鱼本体 + 专属全屏意境场景背景 + 呼吸光环 + 定制光效
+ * 20 款木鱼皮肤（品级混排，前期即可爆出传说与至臻）：
+ * - 基础 / 精工 / 典藏：仅更换木鱼本体
+ * - 史诗：木鱼本体 + 周围柔和氛围光晕与定制涟漪
+ * - 传说 / 至臻：木鱼本体 + 环绕动态法阵/飘带/檀烟/光束/微粒 + 双环敲击回响
  */
 export const FISH_SKINS = [
   // 初始自带
@@ -78,7 +91,7 @@ export const FISH_SKINS = [
     src: '/wooden-fish.png',
   },
 
-  // 第 1 轮（7 关：第 2/6/12/18/25/33/40 关，各品级穿插，前期即可爆出传说与至臻）
+  // 第 1 轮（7 关：第 2/6/12/18/25/33/40 关，各品级穿插）
   {
     id: 'sandalwood',
     name: '紫檀素心',
@@ -90,14 +103,13 @@ export const FISH_SKINS = [
     id: 'dunhuang',
     name: '敦煌飞天',
     tier: '传说',
-    desc: '青金飞天画，盛唐藻井境',
+    desc: '青金飞天画，藻井飘带环绕',
     src: '/skins/fish-dunhuang.png',
     scene: {
-      bgImage: '/skins/bg-dunhuang.jpg',
-      backdrop: 'radial-gradient(circle at 50% 42%, #132c48 0%, #091627 100%)',
-      scrim: 'linear-gradient(180deg, rgba(8,20,36,0.54) 0%, rgba(8,20,36,0.14) 44%, rgba(8,20,36,0.7) 100%)',
-      accent: '#f0c05a',
-      accentSoft: '#59c3b8',
+      effect: 'dunhuang',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(240, 192, 90, 0.24) 0%, rgba(45, 132, 158, 0.14) 44%, transparent 72%)',
+      accent: '#e5a93c',
+      accentSoft: '#3caea3',
     },
   },
   {
@@ -114,7 +126,8 @@ export const FISH_SKINS = [
     desc: '孔雀蓝珐琅，金丝莲纹',
     src: '/wooden-fish-cloisonne.png',
     scene: {
-      backdrop: 'radial-gradient(circle at 50% 44%, rgba(34, 152, 178, 0.22), transparent 62%)',
+      effect: 'glow',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(46, 168, 196, 0.22), transparent 68%)',
       accent: '#2ea8c4',
       accentSoft: '#e5b96b',
     },
@@ -123,14 +136,13 @@ export const FISH_SKINS = [
     id: 'lotus',
     name: '莲华仙境',
     tier: '至臻',
-    desc: '羊脂金莲台，晓雾荷塘',
+    desc: '羊脂金莲台，光莲灵萤环绕',
     src: '/skins/fish-lotus.png',
     scene: {
-      bgImage: '/skins/bg-lotus.jpg',
-      backdrop: 'radial-gradient(circle at 50% 42%, #143638 0%, #08181b 100%)',
-      scrim: 'linear-gradient(180deg, rgba(8,22,24,0.52) 0%, rgba(8,22,24,0.12) 44%, rgba(8,22,24,0.72) 100%)',
-      accent: '#f5d98e',
-      accentSoft: '#7dd3c0',
+      effect: 'lotus',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(242, 206, 126, 0.26) 0%, rgba(92, 184, 162, 0.14) 46%, transparent 72%)',
+      accent: '#e6b85c',
+      accentSoft: '#6bc4ae',
     },
   },
   {
@@ -144,14 +156,13 @@ export const FISH_SKINS = [
     id: 'aurora',
     name: '极光幻璃',
     tier: '传说',
-    desc: '极夜琉璃光，冰湖星穹',
+    desc: '极夜琉璃光，极光丝带流转',
     src: '/skins/fish-aurora.png',
     scene: {
-      bgImage: '/skins/bg-aurora.jpg',
-      backdrop: 'radial-gradient(circle at 50% 40%, #10243a 0%, #070d18 100%)',
-      scrim: 'linear-gradient(180deg, rgba(7,12,24,0.48) 0%, rgba(7,12,24,0.14) 45%, rgba(7,12,24,0.72) 100%)',
-      accent: '#69f0c8',
-      accentSoft: '#a78bfa',
+      effect: 'aurora',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(74, 212, 178, 0.24) 0%, rgba(138, 112, 232, 0.16) 46%, transparent 72%)',
+      accent: '#42cfa8',
+      accentSoft: '#9b7ef5',
     },
   },
 
@@ -167,14 +178,13 @@ export const FISH_SKINS = [
     id: 'gilded',
     name: '佛光鎏金',
     tier: '至臻',
-    desc: '云海金光临，法身圆满',
+    desc: '金身法器，佛光圣轮普照',
     src: '/wooden-fish-gilded.png',
     scene: {
-      bgImage: '/skins/bg-gilded.jpg',
-      backdrop: 'radial-gradient(circle at 50% 38%, #6e4816 0%, #241506 100%)',
-      scrim: 'linear-gradient(180deg, rgba(28,16,5,0.58) 0%, rgba(28,16,5,0.14) 38%, rgba(28,16,5,0.2) 64%, rgba(24,13,4,0.76) 100%)',
-      accent: '#ffd87a',
-      accentSoft: '#fff0b8',
+      effect: 'sunburst',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(245, 194, 78, 0.3) 0%, rgba(235, 148, 44, 0.12) 48%, transparent 74%)',
+      accent: '#eab338',
+      accentSoft: '#ffe28a',
     },
   },
   {
@@ -184,7 +194,8 @@ export const FISH_SKINS = [
     desc: '古铜鎏金莲，岁痕包浆',
     src: '/skins/fish-bronze.png',
     scene: {
-      backdrop: 'radial-gradient(circle at 50% 44%, rgba(182, 138, 72, 0.2), transparent 62%)',
+      effect: 'glow',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(196, 152, 82, 0.22), transparent 68%)',
       accent: '#c89b54',
       accentSoft: '#6a9b88',
     },
@@ -195,14 +206,13 @@ export const FISH_SKINS = [
     id: 'obsidian',
     name: '墨曜黑金',
     tier: '传说',
-    desc: '玄石描金，曼陀罗金境',
+    desc: '玄石描金，曼陀罗金环缓转',
     src: '/wooden-fish-obsidian.png',
     scene: {
-      bgImage: '/skins/bg-obsidian.jpg',
-      backdrop: 'radial-gradient(circle at 50% 40%, #1b1712 0%, #090807 100%)',
-      scrim: 'linear-gradient(180deg, rgba(8,7,6,0.52) 0%, rgba(8,7,6,0.12) 42%, rgba(8,7,6,0.68) 100%)',
-      accent: '#e6be73',
-      accentSoft: '#f7dca4',
+      effect: 'mandala',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(226, 178, 92, 0.24) 0%, rgba(120, 92, 46, 0.1) 46%, transparent 72%)',
+      accent: '#deb058',
+      accentSoft: '#f5d996',
     },
   },
   {
@@ -219,7 +229,8 @@ export const FISH_SKINS = [
     desc: '翠玉嵌红珊，金丝缀珠',
     src: '/skins/fish-coral-jade.png',
     scene: {
-      backdrop: 'radial-gradient(circle at 50% 44%, rgba(44, 146, 108, 0.22), transparent 62%)',
+      effect: 'glow',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(62, 166, 122, 0.22), transparent 68%)',
       accent: '#e0644a',
       accentSoft: '#43a87e',
     },
@@ -228,13 +239,12 @@ export const FISH_SKINS = [
     id: 'astral-wheel',
     name: '星穹法轮',
     tier: '传说',
-    desc: '星轨金轮转，浩瀚天穹',
+    desc: '星轨金轮转，星尘绕行',
     src: '/wooden-fish-astral-wheel.png',
     scene: {
-      bgImage: '/skins/bg-astral-wheel.jpg',
-      backdrop: 'radial-gradient(circle at 50% 42%, #12183a 0%, #060918 100%)',
-      scrim: 'linear-gradient(180deg, rgba(6,9,24,0.5) 0%, rgba(6,9,24,0.1) 44%, rgba(6,9,24,0.68) 100%)',
-      accent: '#f2ca70',
+      effect: 'astral',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(108, 144, 240, 0.24) 0%, rgba(236, 190, 96, 0.12) 48%, transparent 72%)',
+      accent: '#e6b85c',
       accentSoft: '#7ea2ff',
     },
   },
@@ -249,14 +259,13 @@ export const FISH_SKINS = [
     id: 'radiance',
     name: '霓裳梵光',
     tier: '至臻',
-    desc: '九天七彩云，宝光无相',
+    desc: '七彩珠光环，棱镜星辉流转',
     src: '/skins/fish-radiance.png',
     scene: {
-      bgImage: '/skins/bg-radiance.jpg',
-      backdrop: 'radial-gradient(circle at 50% 42%, #3a2b52 0%, #151024 100%)',
-      scrim: 'linear-gradient(180deg, rgba(22,15,38,0.58) 0%, rgba(22,15,38,0.12) 38%, rgba(22,15,38,0.22) 64%, rgba(18,12,32,0.76) 100%)',
-      accent: '#f7c6ff',
-      accentSoft: '#9be7ff',
+      effect: 'prism',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(232, 162, 245, 0.24) 0%, rgba(126, 206, 248, 0.16) 46%, transparent 72%)',
+      accent: '#d88ef0',
+      accentSoft: '#7bd8f8',
     },
   },
   {
@@ -266,23 +275,23 @@ export const FISH_SKINS = [
     desc: '冰种羊脂玉，淡墨山岚',
     src: '/wooden-fish-snow-jade.png',
     scene: {
-      backdrop: 'radial-gradient(circle at 50% 44%, rgba(164, 198, 212, 0.22), transparent 62%)',
-      accent: '#9cc5d4',
-      accentSoft: '#dcebf0',
+      effect: 'glow',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(156, 197, 212, 0.24), transparent 68%)',
+      accent: '#86b8ca',
+      accentSoft: '#d2e8f0',
     },
   },
   {
     id: 'agarwood',
     name: '沉香盘龙',
     tier: '传说',
-    desc: '古刹沉香烟，盘龙护法',
+    desc: '古刹沉香烟，袅袅绕盘龙',
     src: '/wooden-fish-agarwood.png',
     scene: {
-      bgImage: '/skins/bg-agarwood.jpg',
-      backdrop: 'radial-gradient(circle at 50% 40%, #241810 0%, #0d0805 100%)',
-      scrim: 'linear-gradient(180deg, rgba(14,9,5,0.52) 0%, rgba(14,9,5,0.16) 44%, rgba(14,9,5,0.72) 100%)',
-      accent: '#e3a857',
-      accentSoft: '#f6d294',
+      effect: 'incense',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(214, 154, 72, 0.24) 0%, rgba(146, 94, 42, 0.1) 46%, transparent 72%)',
+      accent: '#d89b48',
+      accentSoft: '#f2ca82',
     },
   },
   {
@@ -292,7 +301,7 @@ export const FISH_SKINS = [
     desc: '月白釉色，青岚云气',
     src: '/wooden-fish-moonstone.png',
   },
-] as const satisfies readonly FishSkin[]
+] as const satisfies readonly FishSkin[];
 
 export type FishSkinId = (typeof FISH_SKINS)[number]['id'];
 

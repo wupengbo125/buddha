@@ -22,6 +22,7 @@ import { hm, JOURNEY_LEVELS, journeyState } from '@/lib/journey';
 import { journeyRank } from '@/lib/journey-rank';
 import { JOURNEY_UPDATED_EVENT, publishJourneyStats } from '@/lib/journey-sync';
 import type { JourneyStats } from '@/lib/journey-stats';
+import { FishStageEffect } from './FishStageEffect';
 import {
   DEFAULT_FISH_SKIN,
   FISH_SKINS,
@@ -29,7 +30,7 @@ import {
   getFishSkin,
   getNextLockedFishSkin,
   getUnlockedFishSkins,
-  hasSkinSceneBackground,
+  hasSkinStageEffect,
   isSkinUnlocked,
   readFishSkin,
   resolveFishSkin,
@@ -320,19 +321,18 @@ export function SettingsClient() {
             <div className="mine-panel">
               <div className="skin-gallery-meta">
                 <span>已解锁 {unlockedSkins.length} / {FISH_SKINS.length} 款</span>
-                <span>传说 / 至臻附带全屏意境</span>
+                <span>传说 / 至臻附带专属环绕光相</span>
               </div>
               <div className="skin-grid" role="group" aria-label="木鱼皮肤">
                 {(FISH_SKINS as readonly FishSkin[]).map((item) => {
                   const unlocked = isSkinUnlocked(item, cleared, seed);
                   const tierKey = skinTierKey(item.tier);
-                  const hasScene = hasSkinSceneBackground(item);
+                  const hasFx = hasSkinStageEffect(item);
                   const target = skinUnlockTarget(item, seed);
                   const cardStyle = item.scene
                     ? ({
                         '--skin-accent': item.scene.accent,
                         '--skin-accent-soft': item.scene.accentSoft,
-                        '--skin-backdrop': item.scene.backdrop,
                       } as CSSProperties)
                     : undefined;
                   return (
@@ -341,31 +341,25 @@ export function SettingsClient() {
                       type="button"
                       className="skin-card"
                       data-tier={tierKey}
-                      data-has-scene={hasScene ? 'true' : 'false'}
+                      data-has-fx={hasFx ? 'true' : 'false'}
                       data-locked={unlocked ? 'false' : 'true'}
                       style={cardStyle}
                       disabled={!unlocked}
                       aria-pressed={activeSkinId === item.id}
                       onClick={() => unlocked && changeSkin(item.id as FishSkinId)}
                     >
-                      {hasScene && item.scene?.bgImage && (
-                        <>
-                          <img src={item.scene.bgImage} alt="" className="skin-card-bg" loading="lazy" />
-                          <span className="skin-card-scrim" aria-hidden="true" />
-                        </>
-                      )}
-                      {!hasScene && item.scene && (
-                        <span className="skin-card-aura" aria-hidden="true" style={{ background: item.scene.backdrop }} />
-                      )}
                       <div className="skin-card-top">
                         <span className="skin-tier" data-tier={tierKey}>{item.tier}</span>
                         {!unlocked ? (
                           <span className="skin-lock-pill" aria-label="未解锁"><Lock size={11} /></span>
-                        ) : hasScene ? (
-                          <span className="skin-scene-tag">全屏意境</span>
+                        ) : hasFx ? (
+                          <span className="skin-scene-tag">专属光相</span>
                         ) : null}
                       </div>
-                      <img src={item.src} alt="" className="skin-thumb" loading="lazy" />
+                      <span className="skin-thumb-stage">
+                        <FishStageEffect skin={item} compact />
+                        <img src={item.src} alt="" className="skin-thumb" loading="lazy" />
+                      </span>
                       <span className="skin-name">{item.name}</span>
                       <span className="skin-desc">
                         {unlocked

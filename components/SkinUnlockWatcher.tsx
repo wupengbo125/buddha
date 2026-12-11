@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import {
   checkNewSkinUnlock,
-  hasSkinSceneBackground,
+  hasSkinStageEffect,
   saveFishSkin,
   skinTierKey,
   skinUnlockTarget,
@@ -14,6 +14,7 @@ import {
 import { JOURNEY_LEVELS, journeyState } from '@/lib/journey';
 import { JOURNEY_UPDATED_EVENT, refreshJourneyStats } from '@/lib/journey-sync';
 import type { JourneyStats } from '@/lib/journey-stats';
+import { FishStageEffect } from './FishStageEffect';
 
 interface PendingUnlock {
   skin: FishSkin;
@@ -58,7 +59,7 @@ export function SkinUnlockWatcher() {
   const target = skinUnlockTarget(pending.skin, pending.seed);
   const levelName = JOURNEY_LEVELS[target.level - 1]?.name;
   const tierKey = skinTierKey(pending.skin.tier);
-  const hasScene = hasSkinSceneBackground(pending.skin);
+  const hasFx = hasSkinStageEffect(pending.skin);
   const cardStyle = pending.skin.scene
     ? ({
         '--skin-accent': pending.skin.scene.accent,
@@ -82,7 +83,6 @@ export function SkinUnlockWatcher() {
       <div
         className="skin-unlock-card"
         data-tier={tierKey}
-        data-has-scene={hasScene ? 'true' : 'false'}
         style={cardStyle}
         onClick={(event) => event.stopPropagation()}
       >
@@ -100,20 +100,14 @@ export function SkinUnlockWatcher() {
           {levelName ? ` · ${levelName}` : ''} 已通关
         </p>
 
-        <div
-          className="skin-unlock-preview"
-          data-has-scene={hasScene ? 'true' : 'false'}
-          style={pending.skin.scene ? { background: pending.skin.scene.backdrop } : undefined}
-        >
-          {hasScene && pending.skin.scene?.bgImage && (
-            <img src={pending.skin.scene.bgImage} alt="" className="skin-unlock-preview-bg" />
-          )}
+        <div className="skin-unlock-preview" data-has-fx={hasFx ? 'true' : 'false'}>
+          <FishStageEffect skin={pending.skin} compact />
           <img src={pending.skin.src} width={112} height={112} alt="" className="skin-unlock-preview-fish" />
         </div>
 
         <div className="skin-unlock-meta">
           <span className="skin-tier" data-tier={tierKey}>{pending.skin.tier}</span>
-          {hasScene && <span className="skin-scene-tag">全屏意境</span>}
+          {hasFx && <span className="skin-scene-tag">专属光相</span>}
           <span className="skin-unlock-name">{pending.skin.name}</span>
         </div>
 

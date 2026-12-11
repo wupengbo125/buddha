@@ -7,7 +7,7 @@ import { readCache } from '@/lib/cache';
 import {
   checkNewSkinUnlock,
   getRoundTreasureSkins,
-  hasSkinSceneBackground,
+  hasSkinStageEffect,
   saveFishSkin,
   skinTierKey,
   type FishSkin,
@@ -16,6 +16,7 @@ import { JOURNEY_LEVELS, JOURNEY_TARGETS, journeyState, hm, levelAtTotalCleared 
 import { journeyRank } from '@/lib/journey-rank';
 import { publishJourneyStats } from '@/lib/journey-sync';
 import type { JourneyStats } from '@/lib/journey-stats';
+import { FishStageEffect } from './FishStageEffect';
 import styles from './JourneyPages.module.css';
 
 export function JourneyClient() {
@@ -96,7 +97,7 @@ export function JourneyClient() {
   const roundTreasures = getRoundTreasureSkins(state.round, seed);
   const progress = Math.min(100, (state.currentDone / Math.max(1, state.currentTarget)) * 100);
   const hasRankIcons = rank.crown > 0 || rank.sun > 0 || rank.moon > 0 || rank.star > 0;
-  const unlockedHasScene = unlockedSkin ? hasSkinSceneBackground(unlockedSkin) : false;
+  const unlockedHasFx = unlockedSkin ? hasSkinStageEffect(unlockedSkin) : false;
   const unlockedTierKey = unlockedSkin ? skinTierKey(unlockedSkin.tier) : 'basic';
 
   return (
@@ -188,21 +189,18 @@ export function JourneyClient() {
             <div className="px-4 pt-1">
               <div
                 className="skin-unlock-preview"
-                data-has-scene={unlockedHasScene ? 'true' : 'false'}
+                data-has-fx={unlockedHasFx ? 'true' : 'false'}
                 style={unlockedSkin.scene ? ({
-                  background: unlockedSkin.scene.backdrop,
                   '--skin-accent': unlockedSkin.scene.accent,
                   '--skin-accent-soft': unlockedSkin.scene.accentSoft,
                 } as CSSProperties) : undefined}
               >
-                {unlockedHasScene && unlockedSkin.scene?.bgImage && (
-                  <img src={unlockedSkin.scene.bgImage} alt="" className="skin-unlock-preview-bg" />
-                )}
+                <FishStageEffect skin={unlockedSkin} compact />
                 <img src={unlockedSkin.src} width={88} height={88} alt="" className="skin-unlock-preview-fish" />
               </div>
               <div className="skin-unlock-meta">
                 <span className="skin-tier" data-tier={unlockedTierKey}>{unlockedSkin.tier}</span>
-                {unlockedHasScene && <span className="skin-scene-tag">全屏意境</span>}
+                {unlockedHasFx && <span className="skin-scene-tag">专属光相</span>}
                 <span className="skin-unlock-name">{unlockedSkin.name}</span>
               </div>
               <p className="skin-unlock-title">解锁到新的章节，是否启用新的木鱼？</p>
