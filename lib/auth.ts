@@ -7,7 +7,7 @@ import { SignJWT, jwtVerify } from 'jose';
 export const SESSION_SUBJECT = 'owner';
 /** 去 device_id 隔离后，所有数据写入统一归到此 id，手机 / 电脑登同一账号看到同一份。 */
 export const OWNER_ID = 'owner';
-export const SESSION_COOKIE = 'buddha_session';
+export const SESSION_COOKIE = 'muyu_session';
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 天
 
 export interface SessionPayload {

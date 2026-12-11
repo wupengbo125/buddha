@@ -29,19 +29,19 @@ export function JourneyClient() {
   useEffect(() => {
     if (!stats) return;
     let rawPrevious: string | null = null;
-    try { rawPrevious = window.localStorage.getItem('buddha:journey-cleared'); } catch {}
+    try { rawPrevious = window.localStorage.getItem('muyu:journey-cleared'); } catch {}
     if (rawPrevious === null) {
-      try { window.localStorage.setItem('buddha:journey-cleared', String(state.totalCleared)); } catch {}
+      try { window.localStorage.setItem('muyu:journey-cleared', String(state.totalCleared)); } catch {}
       checkNewSkinUnlock(state.totalCleared, seed);
       return;
     }
     const previous = Number(rawPrevious);
     if (!Number.isFinite(previous)) {
-      try { window.localStorage.setItem('buddha:journey-cleared', String(state.totalCleared)); } catch {}
+      try { window.localStorage.setItem('muyu:journey-cleared', String(state.totalCleared)); } catch {}
       return;
     }
     if (state.totalCleared > previous) {
-      try { window.localStorage.setItem('buddha:journey-cleared', String(state.totalCleared)); } catch {}
+      try { window.localStorage.setItem('muyu:journey-cleared', String(state.totalCleared)); } catch {}
       setUnlockedSkin(checkNewSkinUnlock(state.totalCleared, seed));
       setCelebrating(state.totalCleared);
     }

@@ -36,7 +36,7 @@ describe('register API', () => {
     const route = await import('@/app/api/auth/register/route');
     const res = await route.POST(register('alice', 'secret88'));
     expect(res.status).toBe(200);
-    expect(res.cookies.get('buddha_session')?.value).toBeTruthy();
+    expect(res.cookies.get('muyu_session')?.value).toBeTruthy();
     const row = sqlite.prepare('SELECT password_hash FROM accounts WHERE username = ?').get('alice') as { password_hash: string };
     expect(row.password_hash.startsWith('pbkdf2$')).toBe(true);
     expect(row.password_hash).not.toContain('secret88');
@@ -72,7 +72,7 @@ describe('register API', () => {
     const loginRoute = await import('@/app/api/auth/login/route');
     const ok = await loginRoute.POST(request('auth/login', 'POST', { username: 'bob', password: 'secret88' }));
     expect(ok.status).toBe(200);
-    expect(ok.cookies.get('buddha_session')?.value).toBeTruthy();
+    expect(ok.cookies.get('muyu_session')?.value).toBeTruthy();
     const bad = await loginRoute.POST(request('auth/login', 'POST', { username: 'bob', password: 'wrong-pass' }));
     expect(bad.status).toBe(401);
     expect(await readJson<{ error: string }>(bad)).toMatchObject({ error: '账号或密码错误' });

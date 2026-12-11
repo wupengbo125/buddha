@@ -1,7 +1,7 @@
 import { writeCache } from './cache';
 import type { JourneyStats } from './journey-stats';
 
-export const JOURNEY_UPDATED_EVENT = 'buddha:journey-updated';
+export const JOURNEY_UPDATED_EVENT = 'muyu:journey-updated';
 
 export function publishJourneyStats(stats: JourneyStats): void {
   writeCache('journey', stats);

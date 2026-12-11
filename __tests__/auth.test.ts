@@ -106,7 +106,7 @@ describe('session 签发 / 校验', () => {
   });
 
   it('cookie 名 / 有效期常量符合约定', () => {
-    expect(SESSION_COOKIE).toBe('buddha_session');
+    expect(SESSION_COOKIE).toBe('muyu_session');
     expect(SESSION_MAX_AGE).toBe(60 * 60 * 24 * 30);
   });
 });

@@ -1,4 +1,4 @@
-# 念佛器（buddha）
+# 木鱼（muyu）
 
 ## 发愿与发愿集
 
@@ -26,14 +26,14 @@ Next 构建与 Worker 打包须分别验证。Windows 下 OpenNext 打包可能�
 
 ## 上线地址
 
-- **https://buddha.wupengbo125.workers.dev**
+- **https://muyu.wupengbo.pages.dev**
 
 ## 登录
 
 - 账号：`18592012523`（常量，写在 `lib/auth.ts`，无注册 / 多用户）。
 - 密码：来自环境变量 **`common_password`**。生产由 Cloudflare Worker secret 提供（`lib/session.ts` 经 `getCloudflareContext().env.common_password` 读取），本地 `next dev` / 测试回退 `process.env.common_password`。
 - 密码**不进仓库、不进日志、不进客户端 bundle**：CI 每次部署用仓库 Secret `COMMON_PASSWORD` 执行 `wrangler secret put common_password` 幂等注入；本地把 `.env.example` 复制为 `.env.local` 自行填值。
-- session：jose `SignJWT` HS256，cookie `buddha_session`（`httpOnly` + `secure`(https) + `sameSite=lax`，30 天）；签名密钥由 `common_password` 做 SHA-256 派生，不引入第二个 secret。
+- session：jose `SignJWT` HS256，cookie `muyu_session`（`httpOnly` + `secure`(https) + `sameSite=lax`，30 天）；签名密钥由 `common_password` 做 SHA-256 派生，不引入第二个 secret。
 - `middleware.ts` 守门：`/discover`、分享详情及对应 API 的 GET / HEAD 请求放行，个人内容与写操作仍需登录；未登录访问受保护页面重定向到 `/login`，访问受保护数据 API 返回 401；已登录访问 `/login` 重定向回 `/`。受保护页面另有 `lib/guard.ts` 服务端二次校验。
 
 ## 基础页面（各只干一件事）
@@ -110,9 +110,9 @@ pnpm build           # next build --webpack
 ## 环境事实
 
 - Cloudflare 账号 `b53f4ee34513a36097e7c496d8a732ef`，workers.dev 子域 `wupengbo125`。
-- D1：`buddha`（binding `DB`，id `5a1e78c9-990e-44ae-903c-3f26c03288c7`）。
-- R2：`buddha-images`（binding `IMAGES`）。
-- GitHub 远端：`https://github.com/wupengbo125/buddha.git`（private，main 分支）。
+- D1：`muyu`（binding `DB`，id `4f43b938-745b-4778-8e68-6d8b43a76dcd`）。
+- R2：`muyu-images`（binding `IMAGES`）。
+- GitHub 远端：`https://github.com/wupengbo125/muyu.git`（private，main 分支）。
 
 ## 目录速览
 

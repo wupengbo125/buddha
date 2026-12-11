@@ -29,7 +29,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler d1 migrations apply buddha --remote
+        run: pnpm exec wrangler d1 migrations apply muyu --remote
 
       - name: Seed cleared demo account (remote)
         env:
@@ -40,11 +40,11 @@ jobs:
           INSERT OR IGNORE INTO accounts (username, password_hash, created_ip, created_at)
           VALUES ('lingshan86', 'pbkdf2$100000$eb3c014ca6087a09e982566053bed296$569151beca1264e63ce4be47ed91c7a9f330deeedb1b1d6236970962b191b25f', 'seed', '2026-12-10T03:39:19.642Z');
           INSERT INTO journey_totals (owner_id, seconds, week_start, week_seconds, today_date, today_seconds, month, month_seconds)
-          VALUES ('guest-65036e2968443955', 157320000, '', 0, '', 0, '', 0)
+          VALUES ('guest-c8e8c3a1b520ec5c', 157320000, '', 0, '', 0, '', 0)
           ON CONFLICT(owner_id) DO UPDATE SET seconds = MAX(journey_totals.seconds, excluded.seconds);
           EOF
           )
-          pnpm exec wrangler d1 execute buddha --remote --command "$SQL"
+          pnpm exec wrangler d1 execute muyu --remote --command "$SQL"
 
       # 幂等：每次部署都保证 Worker secret common_password 存在（密码不进仓库 / 不进日志）。
       - name: Sync common_password secret

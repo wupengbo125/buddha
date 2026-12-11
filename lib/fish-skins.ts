@@ -54,7 +54,7 @@ export type FishSkinId = (typeof FISH_SKINS)[number]['id'];
 
 export const FISH_SKIN_KEY = `${storageNamespace}:fish-skin`;
 export const SKIN_UNLOCK_SEEN_KEY = `${storageNamespace}:fish-skin-unlock-seen`;
-export const FISH_SKIN_CHANGE_EVENT = 'buddha:fish-skin-change';
+export const FISH_SKIN_CHANGE_EVENT = 'muyu:fish-skin-change';
 export const DEFAULT_FISH_SKIN: FishSkinId = 'classic';
 
 function findSkinIndex(skinOrId: FishSkin | string, skins: readonly FishSkin[]): { skin: FishSkin | undefined; index: number } {
@@ -248,7 +248,7 @@ export function readSkinUnlockSeen(): number | null {
   try {
     const raw =
       window.localStorage.getItem(SKIN_UNLOCK_SEEN_KEY) ??
-      window.localStorage.getItem('buddha:journey-cleared');
+      window.localStorage.getItem('muyu:journey-cleared');
     if (raw === null) return null;
     const num = Number(raw);
     if (!Number.isFinite(num) || num < 0) return null;

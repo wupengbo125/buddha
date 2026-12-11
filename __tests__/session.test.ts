@@ -7,7 +7,7 @@ import { SESSION_SUBJECT, deriveSecret, signSession } from '@/lib/auth';
 import { POST as login } from '@/app/api/auth/login/route';
 
 const PW = 'test-only-pw-2026';
-const COOKIE = 'buddha_session';
+const COOKIE = 'muyu_session';
 const USERNAME = 'tester-account';
 const ORIGINAL = process.env.common_password;
 const ORIGINAL_USER = process.env.common_username;

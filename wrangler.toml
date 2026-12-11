@@ -1,4 +1,4 @@
-name = "buddha"
+name = "muyu"
 main = ".open-next/worker.js"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -9,9 +9,9 @@ migrations_dir = "migrations"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "buddha"
-database_id = "5a1e78c9-990e-44ae-903c-3f26c03288c7"
+database_name = "muyu"
+database_id = "4f43b938-745b-4778-8e68-6d8b43a76dcd"
 
 [[r2_buckets]]
 binding = "IMAGES"
-bucket_name = "buddha-images"
+bucket_name = "muyu-images"

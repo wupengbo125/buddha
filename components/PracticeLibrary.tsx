@@ -111,7 +111,7 @@ export function PracticeLibrary() {
     return () => controller.abort();
   }, [revision]);
 
-  useEffect(() => { try { setLastPracticeId(window.localStorage.getItem('buddha:last-practice') ?? ''); } catch {} }, []);
+  useEffect(() => { try { setLastPracticeId(window.localStorage.getItem('muyu:last-practice') ?? ''); } catch {} }, []);
 
   const modalOpen = Boolean(editor || menu || listMenu || adding || allListsOpen || listEditor || confirmation);
   useEffect(() => {
@@ -241,7 +241,7 @@ export function PracticeLibrary() {
     setError('');
     setNotice('');
     try {
-      try { window.localStorage.setItem('buddha:last-practice', practice.id); } catch {}
+      try { window.localStorage.setItem('muyu:last-practice', practice.id); } catch {}
       router.push(`/?counter=${encodeURIComponent(practice.id)}`);
     } catch (failure) {
       showError(failure);

@@ -1,5 +1,5 @@
 {
-  "name": "buddha",
+  "name": "muyu",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@9.1.0",
@@ -18,8 +18,8 @@
     "build": "next build --webpack",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "db:migrate:local": "wrangler d1 migrations apply buddha --local",
-    "db:migrate:remote": "wrangler d1 migrations apply buddha --remote",
+    "db:migrate:local": "wrangler d1 migrations apply muyu --local",
+    "db:migrate:remote": "wrangler d1 migrations apply muyu --remote",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
