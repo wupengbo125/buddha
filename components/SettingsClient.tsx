@@ -36,6 +36,7 @@ import {
   saveFishSkin,
   skinTierKey,
   skinUnlockTarget,
+  type FishSkin,
   type FishSkinId,
 } from '@/lib/fish-skins';
 import {
@@ -322,7 +323,7 @@ export function SettingsClient() {
                 <span>传说 / 至臻附带全屏意境</span>
               </div>
               <div className="skin-grid" role="group" aria-label="木鱼皮肤">
-                {FISH_SKINS.map((item) => {
+                {(FISH_SKINS as readonly FishSkin[]).map((item) => {
                   const unlocked = isSkinUnlocked(item, cleared, seed);
                   const tierKey = skinTierKey(item.tier);
                   const hasScene = hasSkinSceneBackground(item);
@@ -345,7 +346,7 @@ export function SettingsClient() {
                       style={cardStyle}
                       disabled={!unlocked}
                       aria-pressed={activeSkinId === item.id}
-                      onClick={() => unlocked && changeSkin(item.id)}
+                      onClick={() => unlocked && changeSkin(item.id as FishSkinId)}
                     >
                       {hasScene && item.scene?.bgImage && (
                         <>
