@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { hashPassword } from '@/lib/auth';
+import { seedDefaultPractices } from '@/lib/default-practices';
 import { createSession, getAccounts, ownerFor, setSessionCookie } from '@/lib/session';
 import { jsonError } from '@/lib/http';
 import { getEnv } from '@/lib/runtime';
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
     const owner = await ownerFor(username);
     await DB.prepare('INSERT INTO accounts (username, password_hash, created_ip, created_at) VALUES (?, ?, ?, ?)')
       .bind(username, await hashPassword(password), ip, new Date().toISOString()).run();
+    await seedDefaultPractices(DB, owner);
     const res = NextResponse.json({ ok: true });
     setSessionCookie(res, await createSession(owner), req.nextUrl.protocol === 'https:');
     return res;

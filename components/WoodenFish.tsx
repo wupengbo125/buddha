@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   DEFAULT_FISH_SKIN,
   FISH_SKIN_CHANGE_EVENT,
   getFishSkin,
   readFishSkin,
+  skinTierKey,
   type FishSkinId,
 } from '@/lib/fish-skins';
 import { JOURNEY_UPDATED_EVENT } from '@/lib/journey-sync';
@@ -45,6 +46,13 @@ export function WoodenFish({ onTap, disabled, skinId }: { onTap: () => void; dis
   };
 
   const currentSkin = getFishSkin(skin);
+  const tierKey = skinTierKey(currentSkin.tier);
+  const skinStyle = currentSkin.scene
+    ? ({
+        '--skin-accent': currentSkin.scene.accent,
+        '--skin-accent-soft': currentSkin.scene.accentSoft,
+      } as CSSProperties)
+    : undefined;
 
   return (
     <button
@@ -53,6 +61,8 @@ export function WoodenFish({ onTap, disabled, skinId }: { onTap: () => void; dis
       disabled={disabled}
       aria-label="敲木鱼，念一声"
       className="wooden-fish"
+      data-skin-tier={tierKey}
+      style={skinStyle}
     >
       {ripples.map((r) => (
         <span

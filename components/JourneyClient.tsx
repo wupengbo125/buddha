@@ -1,10 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Check, Crown, Lock, Moon, Sparkles, Star, Sun, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { readCache } from '@/lib/cache';
-import { checkNewSkinUnlock, getRoundTreasureSkins, saveFishSkin, type FishSkin } from '@/lib/fish-skins';
+import {
+  checkNewSkinUnlock,
+  getRoundTreasureSkins,
+  hasSkinSceneBackground,
+  saveFishSkin,
+  skinTierKey,
+  type FishSkin,
+} from '@/lib/fish-skins';
 import { JOURNEY_LEVELS, JOURNEY_TARGETS, journeyState, hm, levelAtTotalCleared } from '@/lib/journey';
 import { journeyRank } from '@/lib/journey-rank';
 import { publishJourneyStats } from '@/lib/journey-sync';
@@ -89,6 +96,8 @@ export function JourneyClient() {
   const roundTreasures = getRoundTreasureSkins(state.round, seed);
   const progress = Math.min(100, (state.currentDone / Math.max(1, state.currentTarget)) * 100);
   const hasRankIcons = rank.crown > 0 || rank.sun > 0 || rank.moon > 0 || rank.star > 0;
+  const unlockedHasScene = unlockedSkin ? hasSkinSceneBackground(unlockedSkin) : false;
+  const unlockedTierKey = unlockedSkin ? skinTierKey(unlockedSkin.tier) : 'basic';
 
   return (
     <main className={`page ${styles.root}`}>
@@ -177,11 +186,23 @@ export function JourneyClient() {
             : <p className={styles.celebrationText}>下一关：{JOURNEY_LEVELS[clearedInfo.level.id]?.name} · {JOURNEY_LEVELS[clearedInfo.level.id]?.hours} 小时</p>}
           {unlockedSkin ? (
             <div className="px-4 pt-1">
-              <div className="skin-unlock-preview">
-                <img src={unlockedSkin.src} width={88} height={88} alt="" />
+              <div
+                className="skin-unlock-preview"
+                data-has-scene={unlockedHasScene ? 'true' : 'false'}
+                style={unlockedSkin.scene ? ({
+                  background: unlockedSkin.scene.backdrop,
+                  '--skin-accent': unlockedSkin.scene.accent,
+                  '--skin-accent-soft': unlockedSkin.scene.accentSoft,
+                } as CSSProperties) : undefined}
+              >
+                {unlockedHasScene && unlockedSkin.scene?.bgImage && (
+                  <img src={unlockedSkin.scene.bgImage} alt="" className="skin-unlock-preview-bg" />
+                )}
+                <img src={unlockedSkin.src} width={88} height={88} alt="" className="skin-unlock-preview-fish" />
               </div>
               <div className="skin-unlock-meta">
-                <span className="skin-tier">{unlockedSkin.tier}</span>
+                <span className="skin-tier" data-tier={unlockedTierKey}>{unlockedSkin.tier}</span>
+                {unlockedHasScene && <span className="skin-scene-tag">全屏意境</span>}
                 <span className="skin-unlock-name">{unlockedSkin.name}</span>
               </div>
               <p className="skin-unlock-title">解锁到新的章节，是否启用新的木鱼？</p>

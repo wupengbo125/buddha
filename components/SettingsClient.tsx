@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Bell,
   ChevronDown,
   Crown,
   Globe,
+  Lock,
   MessageSquare,
   Moon,
   Palette as PaletteIcon,
@@ -23,13 +24,18 @@ import { JOURNEY_UPDATED_EVENT, publishJourneyStats } from '@/lib/journey-sync';
 import type { JourneyStats } from '@/lib/journey-stats';
 import {
   DEFAULT_FISH_SKIN,
+  FISH_SKINS,
   FISH_SKIN_CHANGE_EVENT,
   getFishSkin,
   getNextLockedFishSkin,
   getUnlockedFishSkins,
+  hasSkinSceneBackground,
+  isSkinUnlocked,
   readFishSkin,
   resolveFishSkin,
   saveFishSkin,
+  skinTierKey,
+  skinUnlockTarget,
   type FishSkinId,
 } from '@/lib/fish-skins';
 import {
@@ -311,21 +317,65 @@ export function SettingsClient() {
           </button>
           {openKey === 'skin' && (
             <div className="mine-panel">
+              <div className="skin-gallery-meta">
+                <span>已解锁 {unlockedSkins.length} / {FISH_SKINS.length} 款</span>
+                <span>传说 / 至臻附带全屏意境</span>
+              </div>
               <div className="skin-grid" role="group" aria-label="木鱼皮肤">
-                {unlockedSkins.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="skin-card"
-                    aria-pressed={activeSkinId === item.id}
-                    onClick={() => changeSkin(item.id as FishSkinId)}
-                  >
-                    <span className="skin-tier">{item.tier}</span>
-                    <img src={item.src} alt="" className="skin-thumb" />
-                    <span className="skin-name">{item.name}</span>
-                    <span className="skin-desc">{item.desc}</span>
-                  </button>
-                ))}
+                {FISH_SKINS.map((item) => {
+                  const unlocked = isSkinUnlocked(item, cleared, seed);
+                  const tierKey = skinTierKey(item.tier);
+                  const hasScene = hasSkinSceneBackground(item);
+                  const target = skinUnlockTarget(item, seed);
+                  const cardStyle = item.scene
+                    ? ({
+                        '--skin-accent': item.scene.accent,
+                        '--skin-accent-soft': item.scene.accentSoft,
+                        '--skin-backdrop': item.scene.backdrop,
+                      } as CSSProperties)
+                    : undefined;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="skin-card"
+                      data-tier={tierKey}
+                      data-has-scene={hasScene ? 'true' : 'false'}
+                      data-locked={unlocked ? 'false' : 'true'}
+                      style={cardStyle}
+                      disabled={!unlocked}
+                      aria-pressed={activeSkinId === item.id}
+                      onClick={() => unlocked && changeSkin(item.id)}
+                    >
+                      {hasScene && item.scene?.bgImage && (
+                        <>
+                          <img src={item.scene.bgImage} alt="" className="skin-card-bg" loading="lazy" />
+                          <span className="skin-card-scrim" aria-hidden="true" />
+                        </>
+                      )}
+                      {!hasScene && item.scene && (
+                        <span className="skin-card-aura" aria-hidden="true" style={{ background: item.scene.backdrop }} />
+                      )}
+                      <div className="skin-card-top">
+                        <span className="skin-tier" data-tier={tierKey}>{item.tier}</span>
+                        {!unlocked ? (
+                          <span className="skin-lock-pill" aria-label="未解锁"><Lock size={11} /></span>
+                        ) : hasScene ? (
+                          <span className="skin-scene-tag">全屏意境</span>
+                        ) : null}
+                      </div>
+                      <img src={item.src} alt="" className="skin-thumb" loading="lazy" />
+                      <span className="skin-name">{item.name}</span>
+                      <span className="skin-desc">
+                        {unlocked
+                          ? item.desc
+                          : target.round >= 3
+                            ? `第 ${target.round} 轮藏宝解锁`
+                            : `第 ${target.round} 轮 · 第 ${target.level} 关解锁`}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               {nextLocked && (
                 <p className="skin-unlock-hint">

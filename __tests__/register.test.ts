@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { createRequire } from 'node:module';
 import { readSchemaSql, sqliteD1 } from '@/lib/local';
+import { ownerFor } from '@/lib/session';
 
 async function readJson<Result>(response: Response | Promise<Response>): Promise<Result> {
   return (await response).json() as Promise<Result>;
@@ -32,7 +33,7 @@ describe('register API', () => {
   const register = (username: string, password: string, ip = '1.1.1.1') =>
     request('auth/register', 'POST', { username, password }, ip);
 
-  it('registers a user, stores a hashed password and signs a session', async () => {
+  it('registers a user, stores a hashed password, seeds default practices and signs a session', async () => {
     const route = await import('@/app/api/auth/register/route');
     const res = await route.POST(register('alice', 'secret88'));
     expect(res.status).toBe(200);
@@ -40,6 +41,41 @@ describe('register API', () => {
     const row = sqlite.prepare('SELECT password_hash FROM accounts WHERE username = ?').get('alice') as { password_hash: string };
     expect(row.password_hash.startsWith('pbkdf2$')).toBe(true);
     expect(row.password_hash).not.toContain('secret88');
+
+    const owner = await ownerFor('alice');
+    const practices = sqlite.prepare(
+      'SELECT name, target, target_kind, idle_seconds, min_seconds, prompts FROM practices WHERE owner_id = ? ORDER BY sort_order ASC',
+    ).all(owner) as Array<{ name: string; target: number; target_kind: string; idle_seconds: number; min_seconds: number; prompts: string }>;
+    expect(practices.map((p) => p.name)).toEqual(['阿弥陀佛', '早上发愿']);
+    for (const p of practices) {
+      expect(p.target).toBe(10000);
+      expect(p.target_kind).toBe('count');
+      expect(p.idle_seconds).toBe(20);
+      expect(p.min_seconds).toBe(50);
+    }
+    expect(JSON.parse(practices[0].prompts)).toEqual([
+      '专心听自己念的声音',
+      '别胡思乱想别的事',
+      '别的事先放一边',
+      '就听佛号这声音',
+      '不要去想别的画面',
+      '心神安在佛号上',
+      '凝神聆听每一字',
+      '不用担心其他事情',
+      '念佛会越来越好',
+    ]);
+    expect(JSON.parse(practices[1].prompts)).toEqual([
+      '愿我今日',
+      '不刷短视频',
+      '不妄念',
+      '愿诸众生',
+      '不受邪祟蛊惑',
+      '得闻正法',
+      '奉行正法',
+    ]);
+    // 触发器应同步建好 counters，新用户进首页直接可敲
+    const counters = sqlite.prepare('SELECT id FROM counters WHERE id IN (SELECT id FROM practices WHERE owner_id = ?)').all(owner);
+    expect(counters).toHaveLength(2);
   });
 
   it('rejects weak passwords, bad usernames and taken builtin names', async () => {

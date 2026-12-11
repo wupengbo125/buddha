@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Plus, Volume2, VolumeX } from 'lucide-react';
 import { createState } from '@/lib/counter-store';
 import { storageNamespace } from '@/lib/brand';
@@ -9,9 +9,11 @@ import {
   DEFAULT_FISH_SKIN,
   FISH_SKIN_CHANGE_EVENT,
   getFishSkin,
+  hasSkinSceneBackground,
   readCachedJourneyProgress,
   readFishSkin,
   resolveFishSkin,
+  skinTierKey,
   type FishSkinId,
 } from '@/lib/fish-skins';
 import { JOURNEY_UPDATED_EVENT, refreshJourneyStats } from '@/lib/journey-sync';
@@ -236,13 +238,50 @@ export function ChantClient() {
   };
 
   const activeSkinId = resolveFishSkin(skinId, progress.cleared, progress.seed);
+  const activeSkin = getFishSkin(activeSkinId);
+  const hasFullScene = hasSkinSceneBackground(activeSkin);
+  const sceneMode = hasFullScene ? 'full' : activeSkin.scene ? 'aura' : 'none';
+  const tierKey = skinTierKey(activeSkin.tier);
+  const sceneStyle = activeSkin.scene
+    ? ({
+        '--skin-accent': activeSkin.scene.accent,
+        '--skin-accent-soft': activeSkin.scene.accentSoft,
+        '--skin-backdrop': activeSkin.scene.backdrop,
+      } as CSSProperties)
+    : undefined;
 
   return (
-    <main className="page chant-page">
+    <main
+      className="page chant-page"
+      data-skin-tier={tierKey}
+      data-skin-scene={sceneMode}
+      style={sceneStyle}
+    >
+      {hasFullScene && activeSkin.scene && (
+        <div className="chant-scene-bg" aria-hidden="true" style={{ background: activeSkin.scene.backdrop }}>
+          <img
+            src={activeSkin.scene.bgImage}
+            alt=""
+            className="chant-scene-img"
+            draggable={false}
+          />
+          {activeSkin.scene.scrim && (
+            <div className="chant-scene-scrim" style={{ background: activeSkin.scene.scrim }} />
+          )}
+          <div className="chant-scene-aura" />
+        </div>
+      )}
+      {!hasFullScene && activeSkin.scene && (
+        <div className="chant-scene-aura-only" aria-hidden="true" style={{ background: activeSkin.scene.backdrop }} />
+      )}
+
       <header className="chant-header">
         <span className="chant-brand flex items-center gap-2">
-          <img src={getFishSkin(activeSkinId).src} width={40} height={40} alt="" />
-          {selected?.title || ''}
+          <img src={activeSkin.src} width={40} height={40} alt="" />
+          <span>{selected?.title || ''}</span>
+          {hasFullScene && (
+            <span className="chant-skin-pill" data-tier={tierKey}>{activeSkin.tier}</span>
+          )}
         </span>
         <button type="button" className="icon-button" onClick={toggleSound}
           aria-label={soundEnabled ? '关闭全部音效' : '开启全局音效'}

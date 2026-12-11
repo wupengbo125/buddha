@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import {
   checkNewSkinUnlock,
+  hasSkinSceneBackground,
   saveFishSkin,
+  skinTierKey,
   skinUnlockTarget,
   type FishSkin,
 } from '@/lib/fish-skins';
@@ -55,6 +57,14 @@ export function SkinUnlockWatcher() {
 
   const target = skinUnlockTarget(pending.skin, pending.seed);
   const levelName = JOURNEY_LEVELS[target.level - 1]?.name;
+  const tierKey = skinTierKey(pending.skin.tier);
+  const hasScene = hasSkinSceneBackground(pending.skin);
+  const cardStyle = pending.skin.scene
+    ? ({
+        '--skin-accent': pending.skin.scene.accent,
+        '--skin-accent-soft': pending.skin.scene.accentSoft,
+      } as CSSProperties)
+    : undefined;
 
   const applySkin = () => {
     saveFishSkin(pending.skin.id, pending.cleared, pending.seed);
@@ -69,7 +79,13 @@ export function SkinUnlockWatcher() {
       aria-label="解锁新木鱼"
       onClick={() => setPending(null)}
     >
-      <div className="skin-unlock-card" onClick={(event) => event.stopPropagation()}>
+      <div
+        className="skin-unlock-card"
+        data-tier={tierKey}
+        data-has-scene={hasScene ? 'true' : 'false'}
+        style={cardStyle}
+        onClick={(event) => event.stopPropagation()}
+      >
         <button
           type="button"
           className="skin-unlock-close"
@@ -84,12 +100,20 @@ export function SkinUnlockWatcher() {
           {levelName ? ` · ${levelName}` : ''} 已通关
         </p>
 
-        <div className="skin-unlock-preview">
-          <img src={pending.skin.src} width={112} height={112} alt="" />
+        <div
+          className="skin-unlock-preview"
+          data-has-scene={hasScene ? 'true' : 'false'}
+          style={pending.skin.scene ? { background: pending.skin.scene.backdrop } : undefined}
+        >
+          {hasScene && pending.skin.scene?.bgImage && (
+            <img src={pending.skin.scene.bgImage} alt="" className="skin-unlock-preview-bg" />
+          )}
+          <img src={pending.skin.src} width={112} height={112} alt="" className="skin-unlock-preview-fish" />
         </div>
 
         <div className="skin-unlock-meta">
-          <span className="skin-tier">{pending.skin.tier}</span>
+          <span className="skin-tier" data-tier={tierKey}>{pending.skin.tier}</span>
+          {hasScene && <span className="skin-scene-tag">全屏意境</span>}
           <span className="skin-unlock-name">{pending.skin.name}</span>
         </div>
 

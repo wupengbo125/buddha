@@ -12,6 +12,7 @@ import {
   getNextLockedFishSkin,
   getRoundTreasureSkins,
   getUnlockedFishSkins,
+  hasSkinSceneBackground,
   isSkinUnlocked,
   randomTreasureLevel,
   readFishSkin,
@@ -49,9 +50,9 @@ describe('fish skin treasure progression', () => {
     expect(getUnlockedFishSkins(1).map((s) => s.id)).toEqual(['classic']);
 
     // 第 1 轮 7 个宝藏关：[2, 6, 12, 18, 25, 33, 40]
-    expect(getUnlockedFishSkins(2).map((s) => s.id)).toEqual(['classic', 'crystal']);
-    expect(getUnlockedFishSkins(5).map((s) => s.id)).toEqual(['classic', 'crystal']);
-    expect(getUnlockedFishSkins(6).map((s) => s.id)).toEqual(['classic', 'crystal', 'jade']);
+    expect(getUnlockedFishSkins(2).map((s) => s.id)).toEqual(['classic', 'sandalwood']);
+    expect(getUnlockedFishSkins(5).map((s) => s.id)).toEqual(['classic', 'sandalwood']);
+    expect(getUnlockedFishSkins(6).map((s) => s.id)).toEqual(['classic', 'sandalwood', 'celadon']);
     expect(getUnlockedFishSkins(40)).toHaveLength(8);
 
     // 第 2 轮 3 个宝藏关：[14, 27, 40] -> 累计 totalCleared: 54, 67, 80
@@ -71,6 +72,16 @@ describe('fish skin treasure progression', () => {
     expect(next).toMatchObject({ round: 3 });
     expect(next!.requiredCleared).toBe(80 + next!.level);
     expect(getUnlockedFishSkins(next!.requiredCleared)).toHaveLength(12);
+  });
+
+  it('grants full-screen scene backgrounds exclusively to 传说 and 至臻 tiers', () => {
+    for (const skin of FISH_SKINS) {
+      if (skin.tier === '传说' || skin.tier === '至臻') {
+        expect(hasSkinSceneBackground(skin)).toBe(true);
+      } else {
+        expect(hasSkinSceneBackground(skin)).toBe(false);
+      }
+    }
   });
 
   it('places 1 random deterministic skin per round from round 3+ across levels 1..40 without locking to level 40', () => {
@@ -111,33 +122,33 @@ describe('fish skin treasure progression', () => {
   it('maps round treasure levels accurately for journey route badges', () => {
     const r1 = getRoundTreasureSkins(1);
     expect(Array.from(r1.keys())).toEqual([...ROUND1_TREASURE_LEVELS]);
-    expect(r1.get(2)?.id).toBe('crystal');
+    expect(r1.get(2)?.id).toBe('sandalwood');
 
     const r2 = getRoundTreasureSkins(2);
     expect(Array.from(r2.keys())).toEqual([...ROUND2_TREASURE_LEVELS]);
-    expect(r2.get(40)?.id).toBe('dunhuang');
+    expect(r2.get(40)?.id).toBe('bronze');
   });
 
   it('prevents selecting or applying locked skins before reaching treasure level', () => {
-    expect(resolveFishSkin('crystal', 0)).toBe(DEFAULT_FISH_SKIN);
-    expect(resolveFishSkin('crystal', 1)).toBe(DEFAULT_FISH_SKIN);
-    expect(resolveFishSkin('crystal', 2)).toBe('crystal');
+    expect(resolveFishSkin('sandalwood', 0)).toBe(DEFAULT_FISH_SKIN);
+    expect(resolveFishSkin('sandalwood', 1)).toBe(DEFAULT_FISH_SKIN);
+    expect(resolveFishSkin('sandalwood', 2)).toBe('sandalwood');
 
     const { map, dispatched } = stubWindow({ [FISH_SKIN_KEY]: 'dunhuang' });
     expect(readFishSkin(0, 0)).toBe('classic');
-    expect(saveFishSkin('crystal', 1, 0)).toBe(false);
+    expect(saveFishSkin('sandalwood', 1, 0)).toBe(false);
     expect(map.get(FISH_SKIN_KEY)).toBe('dunhuang');
     expect(dispatched).toEqual([]);
 
-    expect(saveFishSkin('crystal', 2, 0)).toBe(true);
-    expect(map.get(FISH_SKIN_KEY)).toBe('crystal');
+    expect(saveFishSkin('sandalwood', 2, 0)).toBe(true);
+    expect(map.get(FISH_SKIN_KEY)).toBe('sandalwood');
     expect(dispatched).toEqual([FISH_SKIN_CHANGE_EVENT]);
   });
 
   it('tracks skin unlock prompts once per treasure and initializes baseline without spurious modal', () => {
     expect(getNewlyUnlockedFishSkins(0, 1)).toEqual([]);
-    expect(getNewlyUnlockedFishSkins(1, 2).map((s) => s.id)).toEqual(['crystal']);
-    expect(getNewlyUnlockedFishSkins(1, 6).map((s) => s.id)).toEqual(['crystal', 'jade']);
+    expect(getNewlyUnlockedFishSkins(1, 2).map((s) => s.id)).toEqual(['sandalwood']);
+    expect(getNewlyUnlockedFishSkins(1, 6).map((s) => s.id)).toEqual(['sandalwood', 'celadon']);
 
     const { map } = stubWindow();
     // 首次无基准：仅写入水位，不误弹窗
@@ -148,13 +159,13 @@ describe('fish skin treasure progression', () => {
     expect(checkNewSkinUnlock(3)).toBeNull();
     expect(map.get(SKIN_UNLOCK_SEEN_KEY)).toBe('3');
 
-    // 通过第 6 关解锁 jade，且不重复弹窗
-    expect(checkNewSkinUnlock(6)?.id).toBe('jade');
+    // 通过第 6 关解锁 celadon，且不重复弹窗
+    expect(checkNewSkinUnlock(6)?.id).toBe('celadon');
     expect(map.get(SKIN_UNLOCK_SEEN_KEY)).toBe('6');
     expect(checkNewSkinUnlock(6)).toBeNull();
 
-    // 连跨多关从 6 到 80，返回最新解锁的 dunhuang
-    expect(checkNewSkinUnlock(80)?.id).toBe('dunhuang');
+    // 连跨多关从 6 到 80，返回最新解锁的 bronze
+    expect(checkNewSkinUnlock(80)?.id).toBe('bronze');
     expect(map.get(SKIN_UNLOCK_SEEN_KEY)).toBe('80');
   });
 });
