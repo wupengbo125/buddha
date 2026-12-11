@@ -52,7 +52,7 @@ describe('fish skin treasure progression', () => {
     // 第 1 轮 7 个宝藏关：[2, 6, 12, 18, 25, 33, 40]
     expect(getUnlockedFishSkins(2).map((s) => s.id)).toEqual(['classic', 'sandalwood']);
     expect(getUnlockedFishSkins(5).map((s) => s.id)).toEqual(['classic', 'sandalwood']);
-    expect(getUnlockedFishSkins(6).map((s) => s.id)).toEqual(['classic', 'sandalwood', 'celadon']);
+    expect(getUnlockedFishSkins(6).map((s) => s.id)).toEqual(['classic', 'sandalwood', 'dunhuang']);
     expect(getUnlockedFishSkins(40)).toHaveLength(8);
 
     // 第 2 轮 3 个宝藏关：[14, 27, 40] -> 累计 totalCleared: 54, 67, 80
@@ -148,7 +148,7 @@ describe('fish skin treasure progression', () => {
   it('tracks skin unlock prompts once per treasure and initializes baseline without spurious modal', () => {
     expect(getNewlyUnlockedFishSkins(0, 1)).toEqual([]);
     expect(getNewlyUnlockedFishSkins(1, 2).map((s) => s.id)).toEqual(['sandalwood']);
-    expect(getNewlyUnlockedFishSkins(1, 6).map((s) => s.id)).toEqual(['sandalwood', 'celadon']);
+    expect(getNewlyUnlockedFishSkins(1, 6).map((s) => s.id)).toEqual(['sandalwood', 'dunhuang']);
 
     const { map } = stubWindow();
     // 首次无基准：仅写入水位，不误弹窗
@@ -160,7 +160,7 @@ describe('fish skin treasure progression', () => {
     expect(map.get(SKIN_UNLOCK_SEEN_KEY)).toBe('3');
 
     // 通过第 6 关解锁 celadon，且不重复弹窗
-    expect(checkNewSkinUnlock(6)?.id).toBe('celadon');
+    expect(checkNewSkinUnlock(6)?.id).toBe('dunhuang');
     expect(map.get(SKIN_UNLOCK_SEEN_KEY)).toBe('6');
     expect(checkNewSkinUnlock(6)).toBeNull();
 
