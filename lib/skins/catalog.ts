@@ -106,7 +106,7 @@ export const FISH_SKINS = [
     name: '玉兰凝香',
     tier: '典藏',
     desc: '冰青白玉，玉兰素穗',
-    src: '/skins/fish-jade-magnolia.png?v=7',
+    src: '/skins/fish-jade-magnolia.png?v=8',
   },
   {
     id: 'peach-pearl',
@@ -161,7 +161,7 @@ export const FISH_SKINS = [
     name: '云裳牡丹',
     tier: '至臻',
     desc: '粉霞白玉，牡丹丝带',
-    src: '/skins/fish-cloud-peony.png?v=7',
+    src: '/skins/fish-cloud-peony.png?v=8',
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(246, 178, 192, 0.25) 0%, rgba(254, 224, 230, 0.11) 48%, transparent 74%)',
       accent: '#f4a2b4',
