@@ -42,7 +42,7 @@ export function ChantClient() {
   const { counters, states, caption, loading, error, feedbackTap, refreshCounts } = useChant();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const { activeSkin } = useSkin();
+  const { activeSkin, activeSkinId } = useSkin();
 
   useEffect(() => {
     setSoundEnabled(loadSettings().soundEnabled);
