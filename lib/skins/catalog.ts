@@ -18,15 +18,6 @@ export const FISH_SKINS = [
     desc: '天然檀木，古朴温润',
     src: '/wooden-fish.png',
   },
-
-  // 第 1 轮（7 关：第 2/6/12/18/25/33/40 关，各品级穿插）
-  {
-    id: 'sandalwood',
-    name: '紫檀素心',
-    tier: '精工',
-    desc: '小叶紫檀整雕，素麻禅垫',
-    src: '/wooden-fish-sandalwood.png',
-  },
   {
     id: 'dunhuang',
     name: '敦煌飞天',
@@ -74,13 +65,6 @@ export const FISH_SKINS = [
     },
   },
   {
-    id: 'celadon',
-    name: '青瓷冰裂',
-    tier: '精工',
-    desc: '宋官窑天青釉，金丝开片',
-    src: '/wooden-fish-celadon.png',
-  },
-  {
     id: 'aurora',
     name: '极光幻璃',
     tier: '传说',
@@ -115,19 +99,6 @@ export const FISH_SKINS = [
       accentSoft: '#ffe28a',
     },
   },
-  {
-    id: 'bronze',
-    name: '青铜古刹',
-    tier: '史诗',
-    desc: '古铜鎏金莲，岁痕包浆',
-    src: '/skins/fish-bronze.png?v=5',
-    scene: {
-      effect: 'glow',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(196, 152, 82, 0.22), transparent 68%)',
-      accent: '#c89b54',
-      accentSoft: '#6a9b88',
-    },
-  },
 
   // 第 3 轮及以后（每轮随机关卡藏宝，各品级混排）
   {
@@ -136,19 +107,6 @@ export const FISH_SKINS = [
     tier: '精工',
     desc: '金珀双鱼雕，松烟内蕴',
     src: '/skins/fish-amber.png?v=5',
-  },
-  {
-    id: 'coral-jade',
-    name: '红珊翠玉',
-    tier: '史诗',
-    desc: '翠玉嵌红珊，金丝缀珠',
-    src: '/skins/fish-coral-jade.png?v=5',
-    scene: {
-      effect: 'glow',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(62, 166, 122, 0.22), transparent 68%)',
-      accent: '#e0644a',
-      accentSoft: '#43a87e',
-    },
   },
   {
     id: 'astral-wheel',
@@ -162,13 +120,6 @@ export const FISH_SKINS = [
       accent: '#e6b85c',
       accentSoft: '#7ea2ff',
     },
-  },
-  {
-    id: 'mother-of-pearl',
-    name: '螺钿夜月',
-    tier: '典藏',
-    desc: '大漆嵌贝，虹彩流光',
-    src: '/skins/fish-mother-of-pearl.png?v=6',
   },
   {
     id: 'radiance',
@@ -195,26 +146,6 @@ export const FISH_SKINS = [
       accent: '#86b8ca',
       accentSoft: '#d2e8f0',
     },
-  },
-  {
-    id: 'agarwood',
-    name: '沉香盘龙',
-    tier: '传说',
-    desc: '古刹沉香烟，袅袅绕盘龙',
-    src: '/skins/fish-agarwood.png?v=5',
-    scene: {
-      effect: 'incense',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(214, 154, 72, 0.24) 0%, rgba(146, 94, 42, 0.1) 46%, transparent 72%)',
-      accent: '#d89b48',
-      accentSoft: '#f2ca82',
-    },
-  },
-  {
-    id: 'moonstone',
-    name: '月魄青岚',
-    tier: '典藏',
-    desc: '月白釉色，青岚云气',
-    src: '/skins/fish-moonstone.png?v=5',
   },
   {
     id: 'sakura-crystal',
@@ -292,15 +223,6 @@ export const FISH_SKINS = [
     unlockLevel: 0,
   },
   {
-    id: 'cinnabar-lacquer',
-    name: '剔红雕漆',
-    tier: '史诗',
-    desc: '朱漆牡丹，宫廷剔红',
-    src: '/skins/fish-cinnabar-lacquer.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
-  },
-  {
     id: 'famille-rose',
     name: '粉彩百花',
     tier: '史诗',
@@ -308,36 +230,6 @@ export const FISH_SKINS = [
     src: '/skins/fish-famille-rose.png?v=5',
     unlockRound: 0,
     unlockLevel: 0,
-  },
-  {
-    id: 'azure-dragon',
-    name: '青龙沧溟',
-    tier: '传说',
-    desc: '沧海碧琉，银浪龙纹',
-    src: '/skins/fish-azure-dragon.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
-    scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(42, 168, 214, 0.25) 0%, rgba(112, 220, 232, 0.11) 48%, transparent 74%)',
-      accent: '#2aa8d6',
-      accentSoft: '#78e0ec',
-      effect: 'aurora',
-    },
-  },
-  {
-    id: 'vermilion-phoenix',
-    name: '朱雀浴火',
-    tier: '至臻',
-    desc: '赤晶凤羽，熔金火莲',
-    src: '/skins/fish-vermilion-phoenix.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
-    scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(232, 74, 48, 0.25) 0%, rgba(246, 178, 76, 0.12) 48%, transparent 74%)',
-      accent: '#e84a30',
-      accentSoft: '#f6b24c',
-      effect: 'sunburst',
-    },
   },
   {
     id: 'white-tiger',
@@ -355,21 +247,6 @@ export const FISH_SKINS = [
     },
   },
   {
-    id: 'nebula-violet',
-    name: '紫微星河',
-    tier: '至臻',
-    desc: '紫晶星云，新月金纹',
-    src: '/skins/fish-nebula-violet.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
-    scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(164, 92, 236, 0.25) 0%, rgba(232, 186, 98, 0.11) 48%, transparent 74%)',
-      accent: '#a45cec',
-      accentSoft: '#e8ba62',
-      effect: 'astral',
-    },
-  },
-  {
     id: 'golden-sun',
     name: '大日金轮',
     tier: '至臻',
@@ -383,15 +260,6 @@ export const FISH_SKINS = [
       accentSoft: '#fee084',
       effect: 'sunburst',
     },
-  },
-  {
-    id: 'turquoise-gold',
-    name: '松石藏韵',
-    tier: '史诗',
-    desc: '铁线松石，藏金红珠',
-    src: '/skins/fish-turquoise-gold.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
   },
   {
     id: 'peach-pearl',
