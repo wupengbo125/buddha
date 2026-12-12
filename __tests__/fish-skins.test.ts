@@ -45,9 +45,9 @@ afterEach(() => {
 
 describe('fish skin treasure progression', () => {
   it('places 7 treasures in round 1 and 3 in round 2, then 1 per round from round 3', () => {
-    expect(FISH_SKINS).toHaveLength(40);
+    expect(FISH_SKINS).toHaveLength(47);
     const freeCount = FISH_SKINS.filter((s) => 'unlockRound' in s && s.unlockRound === 0).length;
-    expect(freeCount).toBe(20);
+    expect(freeCount).toBe(28);
     // 初始解锁 classic + 20 款免关候选皮肤
     expect(getUnlockedFishSkins(0)).toHaveLength(1 + freeCount);
     expect(getUnlockedFishSkins(1)).toHaveLength(1 + freeCount);
