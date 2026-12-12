@@ -45,10 +45,10 @@ afterEach(() => {
 
 describe('fish skin treasure progression', () => {
   it('places 7 treasures in round 1 and 3 in round 2, then 1 per round from round 3', () => {
-    expect(FISH_SKINS).toHaveLength(31);
+    expect(FISH_SKINS).toHaveLength(20);
     const freeCount = FISH_SKINS.filter((s) => 'unlockRound' in s && s.unlockRound === 0).length;
     expect(freeCount).toBe(0);
-    // 初始解锁 classic + 20 款免关候选皮肤
+    // 初始仅解锁 classic（唯一默认免费）
     expect(getUnlockedFishSkins(0)).toHaveLength(1 + freeCount);
     expect(getUnlockedFishSkins(1)).toHaveLength(1 + freeCount);
 
@@ -162,12 +162,12 @@ describe('fish skin treasure progression', () => {
     expect(checkNewSkinUnlock(3)).toBeNull();
     expect(map.get(SKIN_UNLOCK_SEEN_KEY)).toBe('3');
 
-    // 通过第 6 关解锁 celadon，且不重复弹窗
+    // 通过第 6 关解锁下一款，且不重复弹窗
     expect(checkNewSkinUnlock(6)?.id).toBe(FISH_SKINS[2].id);
     expect(map.get(SKIN_UNLOCK_SEEN_KEY)).toBe('6');
     expect(checkNewSkinUnlock(6)).toBeNull();
 
-    // 连跨多关从 6 到 80，返回最新解锁的 bronze
+    // 连跨多关从 6 到 80，返回最新解锁的第 2 轮通关大奖
     expect(checkNewSkinUnlock(80)?.id).toBe(FISH_SKINS[10].id);
     expect(map.get(SKIN_UNLOCK_SEEN_KEY)).toBe('80');
   });
