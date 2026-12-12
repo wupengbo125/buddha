@@ -2,13 +2,11 @@
 
 import type { CSSProperties } from 'react';
 import { ChevronDown, Lock, Sparkles } from 'lucide-react';
-import { JOURNEY_LEVELS } from '@/lib/journey';
 import {
   FISH_SKINS,
   hasSkinStageEffect,
   isSkinUnlocked,
   skinTierKey,
-  skinUnlockTarget,
   type FishSkin,
   type FishSkinId,
 } from '@/lib/fish-skins';
@@ -71,7 +69,6 @@ export function SkinGallerySection({
               const unlocked = baseUnlocked || eventFree;
               const tierKey = skinTierKey(item.tier);
               const hasFx = hasSkinStageEffect(item);
-              const target = skinUnlockTarget(item, seed);
               const cardStyle = item.scene
                 ? ({
                     '--skin-accent': item.scene.accent,
@@ -112,9 +109,7 @@ export function SkinGallerySection({
                       ? '活动期间限时免费体验'
                       : unlocked
                         ? item.desc
-                        : target.round >= 3
-                          ? `第 ${target.round} 轮藏宝解锁`
-                          : `第 ${target.round} 轮 · 第 ${target.level} 关解锁`}
+                        : '西游取经途中机缘启封'}
                   </span>
                 </button>
               );
@@ -123,7 +118,7 @@ export function SkinGallerySection({
 
           {nextLocked && (
             <p className="skin-unlock-hint">
-              通关{nextLocked.round > 1 ? `第 ${nextLocked.round} 轮` : ''}第 {nextLocked.level} 关「{JOURNEY_LEVELS[nextLocked.level - 1]?.name}」解锁下一款木鱼
+              继续西游取经，通关「含法器」关卡即可启封未知木鱼
             </p>
           )}
         </div>
