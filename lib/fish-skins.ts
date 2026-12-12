@@ -240,7 +240,7 @@ export const FISH_SKINS = [
     name: '螺钿夜月',
     tier: '典藏',
     desc: '大漆嵌贝，虹彩流光',
-    src: '/wooden-fish-mother-of-pearl.png',
+    src: '/skins/fish-mother-of-pearl.png?v=6',
   },
   {
     id: 'radiance',
@@ -530,7 +530,7 @@ export const FISH_SKINS = [
     name: '月桂清露',
     tier: '传说',
     desc: '月白珠光，金桂流苏',
-    src: '/skins/fish-moon-osmanthus.png?v=5',
+    src: '/skins/fish-moon-osmanthus.png?v=6',
     unlockRound: 0,
     unlockLevel: 0,
     scene: {
@@ -614,7 +614,7 @@ export const FISH_SKINS = [
     name: '霓裳羽衣',
     tier: '至臻',
     desc: '七彩珠光，霓裳仙带',
-    src: '/skins/fish-rainbow-chiffon.png?v=5',
+    src: '/skins/fish-rainbow-chiffon.png?v=6',
     unlockRound: 0,
     unlockLevel: 0,
     scene: {
