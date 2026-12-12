@@ -13,8 +13,9 @@
 .label { display: grid; gap: 8px; font-size: 13px; color: rgb(var(--c-ink-soft)); min-width: 0; }
 .label textarea { resize: vertical; line-height: 1.7; }
 .editList { display: grid; gap: 0; }
-.editRow { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--c-line); font-size: 14px; }
-.orderButtons { display: flex; flex-shrink: 0; }
+.editRow { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--c-line); font-size: 14px; }
+.promptField { display: block; resize: none; overflow: hidden; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.orderButtons { display: flex; flex-shrink: 0; padding-top: 2px; }
 .orderButtons button { width: 44px; flex-basis: 44px; }
 .actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 10px; }
 .actions > :global(.primary-button),

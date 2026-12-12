@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowDown, ArrowUp, Plus, Save, X } from 'lucide-react';
 import type { Practice } from '@/lib/practice-types';
 import styles from './PracticePages.module.css';
@@ -30,6 +31,28 @@ export function makePracticeEditor(item?: Practice): PracticeEditorDraft {
       : String(item.minSeconds || 100),
     prompts: item ? [...item.prompts] : [],
   };
+}
+
+
+function PromptTextarea({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.max(48, el.scrollHeight)}px`;
+  }, [value]);
+
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      className={`field ${styles.promptField}`}
+      value={value}
+      onChange={(event) => onChange(event.target.value.replace(/\r?\n/g, ''))}
+    />
+  );
 }
 
 function moveEntry<Value>(entries: Value[], index: number, direction: number): Value[] {
@@ -115,7 +138,7 @@ export function PracticeEditor({
                   <li key={index} className={styles.editRow}>
                     <label className={styles.grow}>
                       <span className={styles.srOnly}>弹幕 {index + 1}</span>
-                      <input className="field" value={prompt} onChange={(event) => onChange({ ...editor, prompts: editor.prompts.map((value, position) => position === index ? event.target.value : value) })} />
+                      <PromptTextarea value={prompt} onChange={(next) => onChange({ ...editor, prompts: editor.prompts.map((value, position) => position === index ? next : value) })} />
                     </label>
                     <div className={styles.orderButtons}>
                       <button type="button" className="icon-button" title={`上移弹幕 ${index + 1}`} aria-label={`上移弹幕 ${index + 1}`} disabled={index === 0} onClick={() => onChange({ ...editor, prompts: moveEntry(editor.prompts, index, -1) })}><ArrowUp size={17} /></button>
