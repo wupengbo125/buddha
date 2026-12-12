@@ -19,37 +19,11 @@ export const FISH_SKINS = [
     src: '/wooden-fish.png',
   },
   {
-    id: 'dunhuang',
-    name: '敦煌飞天',
-    tier: '传说',
-    desc: '青金飞天画，藻井飘带环绕',
-    src: '/skins/fish-dunhuang.png?v=5',
-    scene: {
-      effect: 'dunhuang',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(240, 192, 90, 0.24) 0%, rgba(45, 132, 158, 0.14) 44%, transparent 72%)',
-      accent: '#e5a93c',
-      accentSoft: '#3caea3',
-    },
-  },
-  {
     id: 'crystal',
     name: '琉璃水晶',
     tier: '典藏',
     desc: '晶莹剔透，空灵清澈',
     src: '/skins/fish-crystal.png?v=5',
-  },
-  {
-    id: 'cloisonne',
-    name: '景泰掐丝',
-    tier: '史诗',
-    desc: '孔雀蓝珐琅，金丝莲纹',
-    src: '/skins/fish-cloisonne.png?v=5',
-    scene: {
-      effect: 'glow',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(46, 168, 196, 0.22), transparent 68%)',
-      accent: '#2ea8c4',
-      accentSoft: '#e5b96b',
-    },
   },
   {
     id: 'lotus',
@@ -109,19 +83,6 @@ export const FISH_SKINS = [
     src: '/skins/fish-amber.png?v=5',
   },
   {
-    id: 'astral-wheel',
-    name: '星穹法轮',
-    tier: '传说',
-    desc: '星轨金轮转，星尘绕行',
-    src: '/skins/fish-astral-wheel.png?v=5',
-    scene: {
-      effect: 'astral',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(108, 144, 240, 0.24) 0%, rgba(236, 190, 96, 0.12) 48%, transparent 72%)',
-      accent: '#e6b85c',
-      accentSoft: '#7ea2ff',
-    },
-  },
-  {
     id: 'radiance',
     name: '霓裳梵光',
     tier: '至臻',
@@ -153,8 +114,6 @@ export const FISH_SKINS = [
     tier: '至臻',
     desc: '粉晶飞樱，珠帘莲座',
     src: '/skins/fish-sakura-crystal.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(244, 158, 186, 0.24) 0%, rgba(252, 206, 224, 0.10) 48%, transparent 74%)',
       accent: '#f49eba',
@@ -168,8 +127,6 @@ export const FISH_SKINS = [
     tier: '典藏',
     desc: '青玉竹影，烟岚叠嶂',
     src: '/skins/fish-bamboo-mist.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
   },
   {
     id: 'winter-plum',
@@ -177,8 +134,6 @@ export const FISH_SKINS = [
     tier: '史诗',
     desc: '霜晶傲梅，朱金织座',
     src: '/skins/fish-winter-plum.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
   },
   {
     id: 'autumn-maple',
@@ -186,8 +141,6 @@ export const FISH_SKINS = [
     tier: '传说',
     desc: '赤琉金枫，秋光流转',
     src: '/skins/fish-autumn-maple.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(226, 108, 42, 0.24) 0%, rgba(244, 178, 72, 0.10) 48%, transparent 74%)',
       accent: '#e26c2a',
@@ -201,17 +154,6 @@ export const FISH_SKINS = [
     tier: '典藏',
     desc: '紫罗兰玉，银枝幽兰',
     src: '/skins/fish-orchid-jade.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
-  },
-  {
-    id: 'blue-white',
-    name: '青花缠枝',
-    tier: '典藏',
-    desc: '明窑青花，描金缠枝',
-    src: '/skins/fish-blue-white.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
   },
   {
     id: 'ru-kiln',
@@ -219,8 +161,6 @@ export const FISH_SKINS = [
     tier: '典藏',
     desc: '天青开片，金丝铁线',
     src: '/skins/fish-ru-kiln.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
   },
   {
     id: 'famille-rose',
@@ -228,8 +168,6 @@ export const FISH_SKINS = [
     tier: '史诗',
     desc: '粉彩桃蝶，金边锦座',
     src: '/skins/fish-famille-rose.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
   },
   {
     id: 'white-tiger',
@@ -237,8 +175,6 @@ export const FISH_SKINS = [
     tier: '传说',
     desc: '月光霜石，铂银雷纹',
     src: '/skins/fish-white-tiger.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(164, 198, 236, 0.24) 0%, rgba(220, 234, 248, 0.11) 48%, transparent 74%)',
       accent: '#a4c6ec',
@@ -252,8 +188,6 @@ export const FISH_SKINS = [
     tier: '至臻',
     desc: '黄晶日曜，金莲辉光',
     src: '/skins/fish-golden-sun.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(242, 184, 56, 0.26) 0%, rgba(254, 224, 132, 0.12) 48%, transparent 74%)',
       accent: '#f2b838',
@@ -267,8 +201,6 @@ export const FISH_SKINS = [
     tier: '传说',
     desc: '粉金珠母，银浪珠穗',
     src: '/skins/fish-peach-pearl.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(242, 192, 198, 0.24) 0%, rgba(252, 232, 220, 0.11) 48%, transparent 74%)',
       accent: '#f2c0c6',
@@ -282,8 +214,6 @@ export const FISH_SKINS = [
     tier: '传说',
     desc: '烟晶松峦，宋画意境',
     src: '/skins/fish-ink-shanshui.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(166, 168, 174, 0.22) 0%, rgba(212, 214, 218, 0.10) 48%, transparent 74%)',
       accent: '#a6a8ae',
@@ -297,8 +227,6 @@ export const FISH_SKINS = [
     tier: '至臻',
     desc: '虹光蝶影，紫晶流苏',
     src: '/skins/fish-prism-butterfly.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(142, 186, 250, 0.24) 0%, rgba(206, 168, 250, 0.12) 48%, transparent 74%)',
       accent: '#8ebafa',
@@ -312,8 +240,6 @@ export const FISH_SKINS = [
     tier: '至臻',
     desc: '粉霞白玉，牡丹丝带',
     src: '/skins/fish-cloud-peony.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(246, 178, 192, 0.25) 0%, rgba(254, 224, 230, 0.11) 48%, transparent 74%)',
       accent: '#f4a2b4',
@@ -327,8 +253,6 @@ export const FISH_SKINS = [
     tier: '传说',
     desc: '月白珠光，金桂流苏',
     src: '/skins/fish-moon-osmanthus.png?v=6',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(238, 202, 126, 0.24) 0%, rgba(252, 238, 196, 0.11) 48%, transparent 74%)',
       accent: '#e6be6a',
@@ -342,8 +266,6 @@ export const FISH_SKINS = [
     tier: '至臻',
     desc: '淡紫晶莹，紫藤珠帘',
     src: '/skins/fish-celestial-wisteria.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(192, 152, 236, 0.25) 0%, rgba(228, 206, 250, 0.12) 48%, transparent 74%)',
       accent: '#be92ec',
@@ -357,8 +279,6 @@ export const FISH_SKINS = [
     tier: '典藏',
     desc: '冰青白玉，玉兰素穗',
     src: '/skins/fish-jade-magnolia.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
   },
   {
     id: 'morning-dew',
@@ -366,8 +286,6 @@ export const FISH_SKINS = [
     tier: '传说',
     desc: '碧水琉璃，青荷银露',
     src: '/skins/fish-morning-dew.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(102, 204, 212, 0.24) 0%, rgba(182, 236, 238, 0.11) 48%, transparent 74%)',
       accent: '#62cad4',
@@ -381,8 +299,6 @@ export const FISH_SKINS = [
     tier: '至臻',
     desc: '桃晶飞瓣，粉莲飘带',
     src: '/skins/fish-peach-blossom.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(248, 168, 178, 0.25) 0%, rgba(254, 218, 220, 0.12) 48%, transparent 74%)',
       accent: '#f6a4b0',
@@ -396,8 +312,6 @@ export const FISH_SKINS = [
     tier: '传说',
     desc: '玉瓷祥云，白鹤青莲',
     src: '/skins/fish-crane-cloud.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(142, 198, 224, 0.24) 0%, rgba(236, 226, 194, 0.11) 48%, transparent 74%)',
       accent: '#86c2de',
@@ -411,8 +325,6 @@ export const FISH_SKINS = [
     tier: '至臻',
     desc: '七彩珠光，霓裳仙带',
     src: '/skins/fish-rainbow-chiffon.png?v=6',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(220, 174, 246, 0.25) 0%, rgba(154, 222, 246, 0.13) 48%, transparent 74%)',
       accent: '#d8a6f6',
@@ -426,8 +338,6 @@ export const FISH_SKINS = [
     tier: '典藏',
     desc: '凝脂白玉，素雪茶花',
     src: '/skins/fish-white-camellia.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
   },
   {
     id: 'fairy-butterfly',
@@ -435,8 +345,6 @@ export const FISH_SKINS = [
     tier: '传说',
     desc: '彩蝶繁花，粉莲珠穗',
     src: '/skins/fish-fairy-butterfly.png?v=5',
-    unlockRound: 0,
-    unlockLevel: 0,
     scene: {
       backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(244, 176, 192, 0.24) 0%, rgba(248, 224, 186, 0.11) 48%, transparent 74%)',
       accent: '#f2acbe',
