@@ -252,7 +252,7 @@ export const FISH_SKINS = [
     name: '幻彩星穹',
     tier: '至臻',
     desc: '全息星尘粒子，冰青粉紫流光',
-    src: '/skins/fish-starlight-prism.png?v=1',
+    src: '/skins/fish-starlight-prism.png?v=2',
     scene: {
       effect: 'prism',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(126, 218, 242, 0.30) 0%, rgba(196, 158, 244, 0.18) 46%, transparent 74%)',
