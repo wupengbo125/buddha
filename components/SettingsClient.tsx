@@ -116,8 +116,8 @@ export function SettingsClient() {
 
     let alive = true;
     fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { isAdmin?: boolean } | null) => {
+      .then((res) => (res.ok ? (res.json() as Promise<{ isAdmin?: boolean }>) : null))
+      .then((data) => {
         if (alive && data?.isAdmin) setIsAdmin(true);
       })
       .catch(() => {});

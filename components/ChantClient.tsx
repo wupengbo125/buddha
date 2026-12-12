@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Plus, Volume2, VolumeX } from 'lucide-react';
 import { createState } from '@/lib/counter-store';
 import { storageNamespace } from '@/lib/brand';
+import { SKIN_EVENTS_UPDATED_EVENT, fetchActiveSkinEvents, readCachedActiveSkinEvents } from '@/lib/skin-events';
 import {
   DEFAULT_FISH_SKIN,
   FISH_SKIN_CHANGE_EVENT,
