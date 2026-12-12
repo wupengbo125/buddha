@@ -24,6 +24,13 @@ import { journeyRank } from '@/lib/journey-rank';
 import { JOURNEY_UPDATED_EVENT, publishJourneyStats } from '@/lib/journey-sync';
 import type { JourneyStats } from '@/lib/journey-stats';
 import { FishStageEffect } from './FishStageEffect';
+import { AdminSkinEventsPanel } from './AdminSkinEventsPanel';
+import {
+  SKIN_EVENTS_UPDATED_EVENT,
+  fetchActiveSkinEvents,
+  readCachedActiveSkinEvents,
+  type ActiveSkinEventsPayload,
+} from '@/lib/skin-events';
 import {
   DEFAULT_FISH_SKIN,
   FISH_SKINS,
@@ -67,7 +74,7 @@ import {
   type Settings,
 } from '@/lib/settings';
 
-type SectionKey = 'profile' | 'skin' | 'theme' | 'palette' | 'sound' | 'caption' | 'attention' | 'timezone';
+type SectionKey = 'profile' | 'skin' | 'theme' | 'palette' | 'sound' | 'caption' | 'attention' | 'timezone' | 'admin';
 
 export function SettingsClient() {
   const router = useRouter();
@@ -85,6 +92,8 @@ export function SettingsClient() {
   const [error, setError] = useState('');
   const [timeZoneSaved, setTimeZoneSaved] = useState(false);
   const [openKey, setOpenKey] = useState<SectionKey | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [skinEvents, setSkinEvents] = useState<ActiveSkinEventsPayload>({ events: [], freeSkinIds: [] });
 
   useEffect(() => {
     const loaded = loadSettings();
@@ -99,11 +108,28 @@ export function SettingsClient() {
     } catch {}
     const cachedJourney = readCache<JourneyStats>('journey');
     if (cachedJourney) setJourneyStats(cachedJourney);
+    const cachedEvents = readCachedActiveSkinEvents();
+    setSkinEvents(cachedEvents);
     const cachedCleared = cachedJourney ? journeyState(cachedJourney.seconds).totalCleared : 0;
     const cachedSeed = typeof cachedJourney?.seed === 'number' ? cachedJourney.seed : 0;
-    setSkin(readFishSkin(cachedCleared, cachedSeed));
+    setSkin(readFishSkin(cachedCleared, cachedSeed, cachedEvents.freeSkinIds));
 
     let alive = true;
+    fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { isAdmin?: boolean } | null) => {
+        if (alive && data?.isAdmin) setIsAdmin(true);
+      })
+      .catch(() => {});
+
+    fetchActiveSkinEvents()
+      .then((payload) => {
+        if (!alive) return;
+        setSkinEvents(payload);
+        setSkin(readFishSkin(undefined, undefined, payload.freeSkinIds));
+      })
+      .catch(() => {});
+
     api.journeyStats()
       .then((next) => {
         if (!alive) return;
@@ -111,7 +137,7 @@ export function SettingsClient() {
         publishJourneyStats(next);
         const nextCleared = journeyState(next.seconds).totalCleared;
         const nextSeed = typeof next.seed === 'number' ? next.seed : 0;
-        setSkin(readFishSkin(nextCleared, nextSeed));
+        setSkin(readFishSkin(nextCleared, nextSeed, readCachedActiveSkinEvents().freeSkinIds));
       })
       .catch(() => {});
 
@@ -120,11 +146,17 @@ export function SettingsClient() {
       if (!detail || typeof detail.seconds !== 'number') return;
       setJourneyStats(detail);
       const nextSeed = typeof detail.seed === 'number' ? detail.seed : 0;
-      setSkin(readFishSkin(journeyState(detail.seconds).totalCleared, nextSeed));
+      setSkin(readFishSkin(journeyState(detail.seconds).totalCleared, nextSeed, readCachedActiveSkinEvents().freeSkinIds));
     };
-    const onSkinChange = () => setSkin(readFishSkin());
+    const onSkinChange = () => setSkin(readFishSkin(undefined, undefined, readCachedActiveSkinEvents().freeSkinIds));
+    const onEventsUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<ActiveSkinEventsPayload>).detail ?? readCachedActiveSkinEvents();
+      setSkinEvents(detail);
+      setSkin(readFishSkin(undefined, undefined, detail.freeSkinIds));
+    };
     window.addEventListener(JOURNEY_UPDATED_EVENT, onJourneyUpdated);
     window.addEventListener(FISH_SKIN_CHANGE_EVENT, onSkinChange);
+    window.addEventListener(SKIN_EVENTS_UPDATED_EVENT, onEventsUpdated);
 
     const t = readTheme();
     const p = readPalette();
@@ -161,6 +193,7 @@ export function SettingsClient() {
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener(JOURNEY_UPDATED_EVENT, onJourneyUpdated);
       window.removeEventListener(FISH_SKIN_CHANGE_EVENT, onSkinChange);
+      window.removeEventListener(SKIN_EVENTS_UPDATED_EVENT, onEventsUpdated);
       alive = false;
     };
   }, []);
@@ -201,8 +234,9 @@ export function SettingsClient() {
   const jState = journeyState((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
   const jRank = journeyRank((journeyStats ?? { seconds: 0, week: 0, today: 0, month: 0 }).seconds);
   const cleared = journeyStats ? jState.totalCleared : 0;
-  const unlockedSkins = getUnlockedFishSkins(cleared, seed);
-  const activeSkinId = resolveFishSkin(skin, cleared, seed);
+  const eventFreeSet = new Set<string>(skinEvents.freeSkinIds);
+  const unlockedSkins = getUnlockedFishSkins(cleared, seed, FISH_SKINS, eventFreeSet);
+  const activeSkinId = resolveFishSkin(skin, cleared, seed, eventFreeSet);
   const currentSkin = getFishSkin(activeSkinId);
   const nextLocked = getNextLockedFishSkin(cleared, seed);
   const levelSummary = jState.round > 1
@@ -212,7 +246,7 @@ export function SettingsClient() {
       : `第 ${jState.current.id} 关 · ${jState.current.name}`;
 
   const changeSkin = (id: FishSkinId) => {
-    if (saveFishSkin(id, cleared, seed)) setSkin(id);
+    if (saveFishSkin(id, cleared, seed, eventFreeSet)) setSkin(id);
   };
 
   const toggle = (key: SectionKey) => {
@@ -330,13 +364,25 @@ export function SettingsClient() {
           </button>
           {openKey === 'skin' && (
             <div className="mine-panel">
+              {skinEvents.events.length > 0 && (
+                <div className="skin-event-banner">
+                  <span className="skin-event-banner-title">
+                    {skinEvents.events.map((e) => e.title).join(' · ')}
+                  </span>
+                  <span className="skin-event-banner-sub">
+                    活动限时免费体验 {skinEvents.freeSkinIds.length} 款木鱼
+                  </span>
+                </div>
+              )}
               <div className="skin-gallery-meta">
                 <span>已解锁 {unlockedSkins.length} / {FISH_SKINS.length} 款</span>
                 <span>传说 / 至臻附带专属敲击光波</span>
               </div>
               <div className="skin-grid" role="group" aria-label="木鱼皮肤">
                 {(FISH_SKINS as readonly FishSkin[]).map((item) => {
-                  const unlocked = isSkinUnlocked(item, cleared, seed);
+                  const baseUnlocked = isSkinUnlocked(item, cleared, seed);
+                  const eventFree = !baseUnlocked && eventFreeSet.has(item.id);
+                  const unlocked = baseUnlocked || eventFree;
                   const tierKey = skinTierKey(item.tier);
                   const hasFx = hasSkinStageEffect(item);
                   const target = skinUnlockTarget(item, seed);
@@ -363,6 +409,8 @@ export function SettingsClient() {
                         <span className="skin-tier" data-tier={tierKey}>{item.tier}</span>
                         {!unlocked ? (
                           <span className="skin-lock-pill" aria-label="未解锁"><Lock size={11} /></span>
+                        ) : eventFree ? (
+                          <span className="skin-event-tag">活动限免</span>
                         ) : hasFx ? (
                           <span className="skin-scene-tag">专属光波</span>
                         ) : null}
@@ -373,7 +421,9 @@ export function SettingsClient() {
                       </span>
                       <span className="skin-name">{item.name}</span>
                       <span className="skin-desc">
-                        {unlocked
+                        {eventFree
+                          ? '活动期间限时免费体验'
+                          : unlocked
                           ? item.desc
                           : target.round >= 3
                             ? `第 ${target.round} 轮藏宝解锁`
@@ -579,6 +629,13 @@ export function SettingsClient() {
           )}
         </div>
       </section>
+
+      {isAdmin && (
+        <AdminSkinEventsPanel
+          open={openKey === 'admin'}
+          onToggle={() => toggle('admin')}
+        />
+      )}
 
       <button
         type="button"

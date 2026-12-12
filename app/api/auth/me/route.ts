@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSession } from '@/lib/http';
+import { isAdminRequest, requireSession } from '@/lib/session';
 
-/** 供前端判断登录态；未登录也返回 200 + authenticated:false。 */
+/** 供前端判断登录态与管理员身份；未登录也返回 200 + authenticated:false。 */
 export async function GET(req: NextRequest) {
-  return NextResponse.json({ authenticated: await requireSession(req) });
+  const authenticated = await requireSession(req);
+  const isAdmin = authenticated ? await isAdminRequest(req) : false;
+  return NextResponse.json({ authenticated, isAdmin });
 }

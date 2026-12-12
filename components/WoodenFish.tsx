@@ -12,6 +12,7 @@ import {
   type FishSkinId,
 } from '@/lib/fish-skins';
 import { JOURNEY_UPDATED_EVENT } from '@/lib/journey-sync';
+import { SKIN_EVENTS_UPDATED_EVENT, readCachedActiveSkinEvents } from '@/lib/skin-events';
 
 interface Ripple {
   id: number;
@@ -39,14 +40,16 @@ export function WoodenFish({ onTap, disabled, skinId }: { onTap: () => void; dis
       setSkin(skinId);
       return;
     }
-    const sync = () => setSkin(readFishSkin());
+    const sync = () => setSkin(readFishSkin(undefined, undefined, readCachedActiveSkinEvents().freeSkinIds));
     sync();
     window.addEventListener(FISH_SKIN_CHANGE_EVENT, sync);
     window.addEventListener(JOURNEY_UPDATED_EVENT, sync);
+    window.addEventListener(SKIN_EVENTS_UPDATED_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
       window.removeEventListener(FISH_SKIN_CHANGE_EVENT, sync);
       window.removeEventListener(JOURNEY_UPDATED_EVENT, sync);
+      window.removeEventListener(SKIN_EVENTS_UPDATED_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
   }, [skinId]);

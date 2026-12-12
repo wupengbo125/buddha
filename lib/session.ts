@@ -144,3 +144,15 @@ export async function sessionOwner(token: string | undefined): Promise<string | 
 export async function currentOwner(req: NextRequest): Promise<string | null> {
   return sessionOwner(req.cookies.get(SESSION_COOKIE)?.value);
 }
+
+/** 管理员账号名（服务端根据签名 session 对应的 owner_id 校验，前端不可伪造）。 */
+export const ADMIN_USERNAME = 'lingshan86';
+
+export async function isAdminOwner(owner: string | null): Promise<boolean> {
+  if (!owner) return false;
+  return owner === (await ownerFor(ADMIN_USERNAME));
+}
+
+export async function isAdminRequest(req: NextRequest): Promise<boolean> {
+  return isAdminOwner(await currentOwner(req));
+}

@@ -723,12 +723,20 @@ export function skinRequiredCleared(
   return skinUnlockTarget(skinOrId, seed, skins).totalCleared;
 }
 
+function hasBonusSkin(skinOrId: FishSkin | string, bonusIds?: ReadonlySet<string> | readonly string[]): boolean {
+  if (!bonusIds) return false;
+  const id = typeof skinOrId === 'string' ? skinOrId : skinOrId.id;
+  return bonusIds instanceof Set ? bonusIds.has(id) : (bonusIds as readonly string[]).includes(id);
+}
+
 export function isSkinUnlocked(
   skinOrId: FishSkin | string,
   totalCleared: number,
   seed = 0,
   skins: readonly FishSkin[] = FISH_SKINS,
+  bonusIds?: ReadonlySet<string> | readonly string[],
 ): boolean {
+  if (hasBonusSkin(skinOrId, bonusIds)) return true;
   return Math.max(0, Math.floor(totalCleared)) >= skinRequiredCleared(skinOrId, seed, skins);
 }
 
@@ -736,8 +744,9 @@ export function getUnlockedFishSkins(
   totalCleared: number,
   seed = 0,
   skins: readonly FishSkin[] = FISH_SKINS,
+  bonusIds?: ReadonlySet<string> | readonly string[],
 ): FishSkin[] {
-  const unlocked = skins.filter((s) => isSkinUnlocked(s, totalCleared, seed, skins));
+  const unlocked = skins.filter((s) => isSkinUnlocked(s, totalCleared, seed, skins, bonusIds));
   if (unlocked.length > 0) return unlocked;
   return skins.length > 0 ? [skins[0]] : [];
 }
@@ -797,8 +806,13 @@ export function getFishSkin(id: FishSkinId): FishSkin {
   return FISH_SKINS.find((s) => s.id === id) ?? FISH_SKINS[0];
 }
 
-export function resolveFishSkin(storedId: unknown, totalCleared: number, seed = 0): FishSkinId {
-  if (isFishSkin(storedId) && isSkinUnlocked(storedId, totalCleared, seed)) return storedId;
+export function resolveFishSkin(
+  storedId: unknown,
+  totalCleared: number,
+  seed = 0,
+  bonusIds?: ReadonlySet<string> | readonly string[],
+): FishSkinId {
+  if (isFishSkin(storedId) && isSkinUnlocked(storedId, totalCleared, seed, FISH_SKINS, bonusIds)) return storedId;
   return DEFAULT_FISH_SKIN;
 }
 
@@ -815,23 +829,32 @@ export function readCachedJourneyCleared(): number {
   return readCachedJourneyProgress().cleared;
 }
 
-export function readFishSkin(totalCleared?: number, seed?: number): FishSkinId {
+export function readFishSkin(
+  totalCleared?: number,
+  seed?: number,
+  bonusIds?: ReadonlySet<string> | readonly string[],
+): FishSkinId {
   if (typeof window === 'undefined') return DEFAULT_FISH_SKIN;
   try {
     const raw = window.localStorage.getItem(FISH_SKIN_KEY);
     if (totalCleared !== undefined && seed !== undefined) {
-      return resolveFishSkin(raw, totalCleared, seed);
+      return resolveFishSkin(raw, totalCleared, seed, bonusIds);
     }
     const cached = readCachedJourneyProgress();
-    return resolveFishSkin(raw, totalCleared ?? cached.cleared, seed ?? cached.seed);
+    return resolveFishSkin(raw, totalCleared ?? cached.cleared, seed ?? cached.seed, bonusIds);
   } catch {
     return DEFAULT_FISH_SKIN;
   }
 }
 
-export function saveFishSkin(id: FishSkinId | string, totalCleared?: number, seed = 0): boolean {
+export function saveFishSkin(
+  id: FishSkinId | string,
+  totalCleared?: number,
+  seed = 0,
+  bonusIds?: ReadonlySet<string> | readonly string[],
+): boolean {
   if (!isFishSkin(id)) return false;
-  if (totalCleared !== undefined && !isSkinUnlocked(id, totalCleared, seed)) return false;
+  if (totalCleared !== undefined && !isSkinUnlocked(id, totalCleared, seed, FISH_SKINS, bonusIds)) return false;
   if (typeof window === 'undefined') return true;
   try {
     window.localStorage.setItem(FISH_SKIN_KEY, id);

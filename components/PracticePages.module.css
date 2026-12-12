@@ -13,10 +13,15 @@
 .label { display: grid; gap: 8px; font-size: 13px; color: rgb(var(--c-ink-soft)); min-width: 0; }
 .label textarea { resize: vertical; line-height: 1.7; }
 .editList { display: grid; gap: 0; }
-.editRow { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--c-line); font-size: 14px; }
-.promptField { display: block; resize: none; overflow: hidden; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
-.orderButtons { display: flex; flex-shrink: 0; padding-top: 2px; }
-.orderButtons button { width: 44px; flex-basis: 44px; }
+.editRow { display: flex; gap: 6px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--c-line); font-size: 14px; }
+.promptField { display: block; min-height: 44px; padding: 10px 12px; resize: none; overflow: hidden; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.promptMenuWrap { position: relative; flex-shrink: 0; padding-top: 2px; }
+.promptMenuTrigger { width: 36px; min-width: 36px; height: 40px; min-height: 40px; }
+.promptMenu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 112px; padding: 4px; border-radius: 12px; border: 1px solid var(--c-line); background: rgb(var(--c-surface)); box-shadow: 0 10px 26px rgb(var(--c-scrim) / .18); display: grid; gap: 2px; }
+.promptMenuItem { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 8px; font-size: 13px; color: rgb(var(--c-ink)); text-align: left; transition: background 120ms ease; }
+.promptMenuItem:hover:not(:disabled), .promptMenuItem:active:not(:disabled) { background: rgb(var(--c-ink) / .06); }
+.promptMenuItem:disabled { opacity: .38; }
+.promptMenuDanger { color: rgb(var(--c-danger)); }
 .actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 10px; }
 .actions > :global(.primary-button),
 .actions > :global(.danger-button),
@@ -74,11 +79,7 @@ button.rowMain { display: block; width: 100%; padding: 0; border: 0; background:
 .summary { display: flex; align-items: baseline; gap: 6px; margin: -20px 0 18px; font-size: 12px; color: rgb(var(--c-muted)); font-variant-numeric: tabular-nums; }
 .summary b { font-family: var(--font-serif); font-size: 15px; font-weight: 600; color: rgb(var(--c-accent)); }
 
-@media (max-width: 359px) {
-  .editRow { flex-wrap: wrap; }
-  .editRow > .grow, .editRow > label { flex-basis: calc(100% - 32px); }
-  .orderButtons { margin-left: auto; }
-}
+
 
 /* ── 公开开关 ── */
 .switch { position: relative; width: 46px; height: 26px; border-radius: 999px; background: rgb(var(--c-muted) / .35); transition: background .2s ease; min-height: 26px; padding: 0; flex-shrink: 0; }

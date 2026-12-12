@@ -1,7 +1,7 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
-import { ArrowDown, ArrowUp, Plus, Save, X } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, MoreVertical, Plus, Save, Trash2, X } from 'lucide-react';
 import type { Practice } from '@/lib/practice-types';
 import styles from './PracticePages.module.css';
 
@@ -41,7 +41,7 @@ function PromptTextarea({ value, onChange }: { value: string; onChange: (next: s
     const el = ref.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.max(48, el.scrollHeight)}px`;
+    el.style.height = `${Math.max(44, el.scrollHeight)}px`;
   }, [value]);
 
   return (
@@ -81,6 +81,27 @@ export function PracticeEditor({
   onClose: () => void;
   onTogglePublish: (item: Practice, action: 'publish' | 'unpublish') => void;
 }) {
+  const [openPromptMenu, setOpenPromptMenu] = useState<number | null>(null);
+  const menuContainerRef = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    if (openPromptMenu === null) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(event.target as Node)) {
+        setOpenPromptMenu(null);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenPromptMenu(null);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openPromptMenu]);
+
   return (
     <>
       <div className={styles.scrim} onClick={() => !busy && onClose()} />
@@ -133,17 +154,55 @@ export function PracticeEditor({
             )}
             <div>
               <div className={styles.sectionHeading}><h3>弹幕</h3></div>
-              <ol className={styles.editList}>
+              <ol ref={menuContainerRef} className={styles.editList}>
                 {editor.prompts.map((prompt, index) => (
                   <li key={index} className={styles.editRow}>
                     <label className={styles.grow}>
                       <span className={styles.srOnly}>弹幕 {index + 1}</span>
                       <PromptTextarea value={prompt} onChange={(next) => onChange({ ...editor, prompts: editor.prompts.map((value, position) => position === index ? next : value) })} />
                     </label>
-                    <div className={styles.orderButtons}>
-                      <button type="button" className="icon-button" title={`上移弹幕 ${index + 1}`} aria-label={`上移弹幕 ${index + 1}`} disabled={index === 0} onClick={() => onChange({ ...editor, prompts: moveEntry(editor.prompts, index, -1) })}><ArrowUp size={17} /></button>
-                      <button type="button" className="icon-button" title={`下移弹幕 ${index + 1}`} aria-label={`下移弹幕 ${index + 1}`} disabled={index === editor.prompts.length - 1} onClick={() => onChange({ ...editor, prompts: moveEntry(editor.prompts, index, 1) })}><ArrowDown size={17} /></button>
-                      <button type="button" className="icon-button" title={`移除弹幕 ${index + 1}`} aria-label={`移除弹幕 ${index + 1}`} onClick={() => onChange({ ...editor, prompts: editor.prompts.filter((_, position) => position !== index) })}><X size={17} /></button>
+                    <div className={styles.promptMenuWrap}>
+                      <button
+                        type="button"
+                        className={`icon-button ${styles.promptMenuTrigger}`}
+                        title={`弹幕 ${index + 1} 更多操作`}
+                        aria-label={`弹幕 ${index + 1} 更多操作`}
+                        aria-haspopup="menu"
+                        aria-expanded={openPromptMenu === index}
+                        onClick={() => setOpenPromptMenu((current) => current === index ? null : index)}
+                      >
+                        <MoreVertical size={18} />
+                      </button>
+                      {openPromptMenu === index && (
+                        <div className={styles.promptMenu} role="menu" aria-label={`弹幕 ${index + 1} 操作`}>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className={styles.promptMenuItem}
+                            disabled={index === 0}
+                            onClick={() => { onChange({ ...editor, prompts: moveEntry(editor.prompts, index, -1) }); setOpenPromptMenu(null); }}
+                          >
+                            <ArrowUp size={15} />上移
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className={styles.promptMenuItem}
+                            disabled={index === editor.prompts.length - 1}
+                            onClick={() => { onChange({ ...editor, prompts: moveEntry(editor.prompts, index, 1) }); setOpenPromptMenu(null); }}
+                          >
+                            <ArrowDown size={15} />下移
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className={`${styles.promptMenuItem} ${styles.promptMenuDanger}`}
+                            onClick={() => { onChange({ ...editor, prompts: editor.prompts.filter((_, position) => position !== index) }); setOpenPromptMenu(null); }}
+                          >
+                            <Trash2 size={15} />删除
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </li>
                 ))}
