@@ -22,7 +22,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  me(): Promise<{ authenticated: boolean }> {
+  me(): Promise<{ authenticated: boolean; isAdmin?: boolean }> {
     return request('/api/auth/me');
   },
   journeyStats(): Promise<JourneyStats> {

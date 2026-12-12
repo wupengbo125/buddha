@@ -1,18 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import {
-  DEFAULT_FISH_SKIN,
-  FISH_SKIN_CHANGE_EVENT,
   getFishSkin,
   hasSkinStageEffect,
-  readFishSkin,
   skinTierKey,
   type FishSkinEffect,
   type FishSkinId,
 } from '@/lib/fish-skins';
-import { JOURNEY_UPDATED_EVENT } from '@/lib/journey-sync';
-import { SKIN_EVENTS_UPDATED_EVENT, readCachedActiveSkinEvents } from '@/lib/skin-events';
+import { useSkin } from './SkinContext';
 
 interface Ripple {
   id: number;
@@ -32,27 +28,8 @@ const SPARK_COUNT: Record<FishSkinEffect, number> = {
 
 export function WoodenFish({ onTap, disabled, skinId }: { onTap: () => void; disabled?: boolean; skinId?: FishSkinId }) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
-  const [skin, setSkin] = useState<FishSkinId>(skinId ?? DEFAULT_FISH_SKIN);
   const seq = useRef(0);
-
-  useEffect(() => {
-    if (skinId) {
-      setSkin(skinId);
-      return;
-    }
-    const sync = () => setSkin(readFishSkin(undefined, undefined, readCachedActiveSkinEvents().freeSkinIds));
-    sync();
-    window.addEventListener(FISH_SKIN_CHANGE_EVENT, sync);
-    window.addEventListener(JOURNEY_UPDATED_EVENT, sync);
-    window.addEventListener(SKIN_EVENTS_UPDATED_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(FISH_SKIN_CHANGE_EVENT, sync);
-      window.removeEventListener(JOURNEY_UPDATED_EVENT, sync);
-      window.removeEventListener(SKIN_EVENTS_UPDATED_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, [skinId]);
+  const { activeSkin } = useSkin();
 
   const handle = () => {
     if (disabled) return;
@@ -62,7 +39,7 @@ export function WoodenFish({ onTap, disabled, skinId }: { onTap: () => void; dis
     window.setTimeout(() => setRipples((r) => r.filter((x) => x.id !== id)), 880);
   };
 
-  const currentSkin = getFishSkin(skin);
+  const currentSkin = skinId ? getFishSkin(skinId) : activeSkin;
   const tierKey = skinTierKey(currentSkin.tier);
   const hasTapFx = hasSkinStageEffect(currentSkin);
   const effect: FishSkinEffect = currentSkin.scene?.effect ?? 'glow';

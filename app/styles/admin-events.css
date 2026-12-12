@@ -1,0 +1,37 @@
+/* ── 限时免费体验活动与管理员后台 ── */
+.skin-event-banner { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgb(var(--c-accent) / .38); background: rgb(var(--c-accent-soft) / .55); }
+.skin-event-banner-title { font-size: 13px; font-weight: 600; color: rgb(var(--c-accent)); }
+.skin-event-banner-sub { font-size: 11.5px; color: rgb(var(--c-ink-soft)); }
+.skin-event-tag { font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: rgb(var(--c-accent)); color: #fff; }
+
+.admin-events-panel { display: grid; gap: 12px; }
+.admin-events-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.admin-events-hint { font-size: 12px; color: rgb(var(--c-muted)); line-height: 1.5; flex: 1; min-width: 180px; }
+.admin-new-btn { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.admin-event-form { display: grid; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--c-line); background: rgb(var(--c-bg) / .7); }
+.admin-field-label { display: grid; gap: 6px; font-size: 12px; color: rgb(var(--c-ink-soft)); min-width: 0; }
+.admin-time-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 480px) { .admin-time-grid { grid-template-columns: 1fr; } }
+.admin-skin-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: rgb(var(--c-ink-soft)); }
+.admin-skin-quick { display: flex; gap: 10px; }
+.admin-link-btn { font-size: 12px; color: rgb(var(--c-accent)); min-height: 28px; padding: 0 4px; }
+.admin-skin-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 240px; overflow-y: auto; padding-right: 2px; }
+.admin-skin-chip { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--c-line); background: rgb(var(--c-surface)); text-align: center; transition: border-color 140ms, background 140ms; }
+.admin-skin-chip[aria-pressed='true'] { border-color: rgb(var(--c-accent)); background: rgb(var(--c-accent-soft) / .65); }
+.admin-skin-chip-img { width: 38px; height: 38px; object-fit: contain; }
+.admin-skin-chip-name { font-size: 11.5px; color: rgb(var(--c-ink)); line-height: 1.2; }
+.admin-skin-chip-tier { font-size: 10px; color: rgb(var(--c-muted)); }
+.admin-form-actions { display: flex; gap: 8px; }
+.admin-events-empty { font-size: 12.5px; color: rgb(var(--c-muted)); text-align: center; padding: 14px 0; }
+.admin-events-list { display: grid; gap: 8px; }
+.admin-event-card { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--c-line); background: rgb(var(--c-bg) / .65); display: grid; gap: 4px; }
+.admin-event-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-event-title { font-size: 14px; font-weight: 600; color: rgb(var(--c-ink)); }
+.admin-event-badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--c-line); color: rgb(var(--c-muted)); }
+.admin-event-badge[data-state='active'] { background: rgb(var(--c-accent)); border-color: transparent; color: #fff; }
+.admin-event-badge[data-state='upcoming'] { border-color: rgb(var(--c-accent) / .45); color: rgb(var(--c-accent)); }
+.admin-event-meta { font-size: 11.5px; color: rgb(var(--c-muted)); font-variant-numeric: tabular-nums; }
+.admin-event-skins { font-size: 12px; color: rgb(var(--c-ink-soft)); }
+.admin-event-ops { display: flex; gap: 8px; margin-top: 4px; }
+.admin-op-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; min-height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--c-line); color: rgb(var(--c-ink-soft)); background: rgb(var(--c-surface)); }
+.admin-op-danger { color: rgb(var(--c-danger)); }

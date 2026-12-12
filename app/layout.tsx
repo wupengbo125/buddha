@@ -1,9 +1,12 @@
 import './globals.css';
+import './styles/skin-effects.css';
+import './styles/admin-events.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { siteName, siteSubtitle } from '@/lib/brand';
 import { DEFAULT_PALETTE, PALETTES, PALETTE_KEY, THEME_COLORS, THEME_KEY } from '@/lib/theme';
 import { RegisterSW } from '@/components/RegisterSW';
+import { SkinProvider } from '@/components/SkinContext';
 
 export const metadata: Metadata = {
   title: `${siteName} · ${siteSubtitle}`,
@@ -35,7 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="zh-CN" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
-        {children}
+        <SkinProvider>{children}</SkinProvider>
         <RegisterSW />
       </body>
     </html>

@@ -5,18 +5,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Plus, Volume2, VolumeX } from 'lucide-react';
 import { createState } from '@/lib/counter-store';
 import { storageNamespace } from '@/lib/brand';
-import { SKIN_EVENTS_UPDATED_EVENT, fetchActiveSkinEvents, readCachedActiveSkinEvents } from '@/lib/skin-events';
-import {
-  DEFAULT_FISH_SKIN,
-  FISH_SKIN_CHANGE_EVENT,
-  getFishSkin,
-  hasSkinStageEffect,
-  readCachedJourneyProgress,
-  readFishSkin,
-  resolveFishSkin,
-  skinTierKey,
-  type FishSkinId,
-} from '@/lib/fish-skins';
+import { hasSkinStageEffect, skinTierKey } from '@/lib/fish-skins';
+import { useSkin } from './SkinContext';
 import { JOURNEY_UPDATED_EVENT, refreshJourneyStats } from '@/lib/journey-sync';
 import { loadSettings, saveSettings } from '@/lib/settings';
 import { dateKey } from '@/lib/time';
@@ -52,24 +42,11 @@ export function ChantClient() {
   const { counters, states, caption, loading, error, feedbackTap, refreshCounts } = useChant();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [progress, setProgress] = useState<{ cleared: number; seed: number }>({ cleared: 0, seed: 0 });
-  const [skinId, setSkinId] = useState<FishSkinId>(DEFAULT_FISH_SKIN);
-  const [eventFreeIds, setEventFreeIds] = useState<FishSkinId[]>([]);
+  const { activeSkin } = useSkin();
 
   useEffect(() => {
     setSoundEnabled(loadSettings().soundEnabled);
-    const syncSkin = () => {
-      const next = readCachedJourneyProgress();
-      setProgress(next);
-      const freeIds = readCachedActiveSkinEvents().freeSkinIds;
-      setEventFreeIds(freeIds);
-      setSkinId(readFishSkin(next.cleared, next.seed, freeIds));
-    };
-    syncSkin();
-    void fetchActiveSkinEvents();
-    window.addEventListener(FISH_SKIN_CHANGE_EVENT, syncSkin);
-    window.addEventListener(JOURNEY_UPDATED_EVENT, syncSkin);
-    window.addEventListener(SKIN_EVENTS_UPDATED_EVENT, syncSkin);
+
     const requested = new URLSearchParams(window.location.search).get('counter');
     try {
       const recent = localStorage.getItem(`${storageNamespace}:selected-counter`);
@@ -78,11 +55,7 @@ export function ChantClient() {
     } catch {
       setSelectedId(requested);
     }
-    return () => {
-      window.removeEventListener(FISH_SKIN_CHANGE_EVENT, syncSkin);
-      window.removeEventListener(JOURNEY_UPDATED_EVENT, syncSkin);
-      window.removeEventListener(SKIN_EVENTS_UPDATED_EVENT, syncSkin);
-    };
+
   }, []);
 
   const selected = counters.find((counter) => counter.id === selectedId) ?? counters[0];
@@ -245,8 +218,7 @@ export function ChantClient() {
     setSoundEnabled(next);
   };
 
-  const activeSkinId = resolveFishSkin(skinId, progress.cleared, progress.seed, eventFreeIds);
-  const activeSkin = getFishSkin(activeSkinId);
+
   const hasStageFx = hasSkinStageEffect(activeSkin);
   const tierKey = skinTierKey(activeSkin.tier);
   const skinStyle = activeSkin.scene
