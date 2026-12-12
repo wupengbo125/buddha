@@ -104,7 +104,7 @@ export const FISH_SKINS = [
     name: '敦煌飞天',
     tier: '传说',
     desc: '青金飞天画，藻井飘带环绕',
-    src: '/skins/fish-dunhuang.png?v=2',
+    src: '/skins/fish-dunhuang.png?v=3',
     scene: {
       effect: 'dunhuang',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(240, 192, 90, 0.24) 0%, rgba(45, 132, 158, 0.14) 44%, transparent 72%)',
@@ -117,7 +117,7 @@ export const FISH_SKINS = [
     name: '琉璃水晶',
     tier: '典藏',
     desc: '晶莹剔透，空灵清澈',
-    src: '/skins/fish-crystal.png?v=2',
+    src: '/skins/fish-crystal.png?v=3',
   },
   {
     id: 'cloisonne',
@@ -137,7 +137,7 @@ export const FISH_SKINS = [
     name: '莲华仙境',
     tier: '至臻',
     desc: '羊脂金莲台，光莲灵萤环绕',
-    src: '/skins/fish-lotus.png?v=2',
+    src: '/skins/fish-lotus.png?v=3',
     scene: {
       effect: 'lotus',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(242, 206, 126, 0.26) 0%, rgba(92, 184, 162, 0.14) 46%, transparent 72%)',
@@ -157,7 +157,7 @@ export const FISH_SKINS = [
     name: '极光幻璃',
     tier: '传说',
     desc: '极夜琉璃光，极光丝带流转',
-    src: '/skins/fish-aurora.png?v=2',
+    src: '/skins/fish-aurora.png?v=3',
     scene: {
       effect: 'aurora',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(74, 212, 178, 0.24) 0%, rgba(138, 112, 232, 0.16) 46%, transparent 72%)',
@@ -172,14 +172,14 @@ export const FISH_SKINS = [
     name: '翡翠白玉',
     tier: '典藏',
     desc: '羊脂玉质，温润生光',
-    src: '/skins/fish-jade.png?v=2',
+    src: '/skins/fish-jade.png?v=3',
   },
   {
     id: 'gilded',
     name: '佛光鎏金',
     tier: '至臻',
     desc: '金身法器，佛光圣轮普照',
-    src: '/skins/fish-gilded.png?v=2',
+    src: '/skins/fish-gilded.png?v=3',
     scene: {
       effect: 'sunburst',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(245, 194, 78, 0.3) 0%, rgba(235, 148, 44, 0.12) 48%, transparent 74%)',
@@ -192,7 +192,7 @@ export const FISH_SKINS = [
     name: '青铜古刹',
     tier: '史诗',
     desc: '古铜鎏金莲，岁痕包浆',
-    src: '/skins/fish-bronze.png?v=2',
+    src: '/skins/fish-bronze.png?v=3',
     scene: {
       effect: 'glow',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(196, 152, 82, 0.22), transparent 68%)',
@@ -207,7 +207,7 @@ export const FISH_SKINS = [
     name: '墨曜黑金',
     tier: '传说',
     desc: '玄石描金，曼陀罗金环缓转',
-    src: '/skins/fish-obsidian.png?v=2',
+    src: '/skins/fish-obsidian.png?v=3',
     scene: {
       effect: 'mandala',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(226, 178, 92, 0.24) 0%, rgba(120, 92, 46, 0.1) 46%, transparent 72%)',
@@ -220,14 +220,14 @@ export const FISH_SKINS = [
     name: '琥珀松烟',
     tier: '精工',
     desc: '金珀双鱼雕，松烟内蕴',
-    src: '/skins/fish-amber.png?v=2',
+    src: '/skins/fish-amber.png?v=3',
   },
   {
     id: 'coral-jade',
     name: '红珊翠玉',
     tier: '史诗',
     desc: '翠玉嵌红珊，金丝缀珠',
-    src: '/skins/fish-coral-jade.png?v=2',
+    src: '/skins/fish-coral-jade.png?v=3',
     scene: {
       effect: 'glow',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(62, 166, 122, 0.22), transparent 68%)',
@@ -240,7 +240,7 @@ export const FISH_SKINS = [
     name: '星穹法轮',
     tier: '传说',
     desc: '星轨金轮转，星尘绕行',
-    src: '/skins/fish-astral-wheel.png?v=2',
+    src: '/skins/fish-astral-wheel.png?v=3',
     scene: {
       effect: 'astral',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(108, 144, 240, 0.24) 0%, rgba(236, 190, 96, 0.12) 48%, transparent 72%)',
@@ -260,7 +260,7 @@ export const FISH_SKINS = [
     name: '霓裳梵光',
     tier: '至臻',
     desc: '七彩珠光环，棱镜星辉流转',
-    src: '/skins/fish-radiance.png?v=2',
+    src: '/skins/fish-radiance.png?v=3',
     scene: {
       effect: 'prism',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(232, 162, 245, 0.24) 0%, rgba(126, 206, 248, 0.16) 46%, transparent 72%)',
@@ -286,7 +286,7 @@ export const FISH_SKINS = [
     name: '沉香盘龙',
     tier: '传说',
     desc: '古刹沉香烟，袅袅绕盘龙',
-    src: '/skins/fish-agarwood.png?v=2',
+    src: '/skins/fish-agarwood.png?v=3',
     scene: {
       effect: 'incense',
       backdrop: 'radial-gradient(circle at 50% 50%, rgba(214, 154, 72, 0.24) 0%, rgba(146, 94, 42, 0.1) 46%, transparent 72%)',
@@ -299,7 +299,7 @@ export const FISH_SKINS = [
     name: '月魄青岚',
     tier: '典藏',
     desc: '月白釉色，青岚云气',
-    src: '/skins/fish-moonstone.png?v=2',
+    src: '/skins/fish-moonstone.png?v=3',
   },
 ] as const satisfies readonly FishSkin[];
 
