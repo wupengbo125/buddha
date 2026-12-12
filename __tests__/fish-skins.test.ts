@@ -45,23 +45,26 @@ afterEach(() => {
 
 describe('fish skin treasure progression', () => {
   it('places 7 treasures in round 1 and 3 in round 2, then 1 per round from round 3', () => {
-    expect(FISH_SKINS).toHaveLength(20);
-    expect(getUnlockedFishSkins(0).map((s) => s.id)).toEqual(['classic']);
-    expect(getUnlockedFishSkins(1).map((s) => s.id)).toEqual(['classic']);
+    expect(FISH_SKINS).toHaveLength(40);
+    const freeCount = FISH_SKINS.filter((s) => 'unlockRound' in s && s.unlockRound === 0).length;
+    expect(freeCount).toBe(20);
+    // 初始解锁 classic + 20 款免关候选皮肤
+    expect(getUnlockedFishSkins(0)).toHaveLength(1 + freeCount);
+    expect(getUnlockedFishSkins(1)).toHaveLength(1 + freeCount);
 
     // 第 1 轮 7 个宝藏关：[2, 6, 12, 18, 25, 33, 40]
-    expect(getUnlockedFishSkins(2).map((s) => s.id)).toEqual(['classic', 'sandalwood']);
-    expect(getUnlockedFishSkins(5).map((s) => s.id)).toEqual(['classic', 'sandalwood']);
-    expect(getUnlockedFishSkins(6).map((s) => s.id)).toEqual(['classic', 'sandalwood', 'dunhuang']);
-    expect(getUnlockedFishSkins(40)).toHaveLength(8);
+    expect(getUnlockedFishSkins(2).map((s) => s.id)).toContain('sandalwood');
+    expect(getUnlockedFishSkins(2)).toHaveLength(2 + freeCount);
+    expect(getUnlockedFishSkins(5)).toHaveLength(2 + freeCount);
+    expect(getUnlockedFishSkins(6).map((s) => s.id)).toContain('dunhuang');
+    expect(getUnlockedFishSkins(40)).toHaveLength(8 + freeCount);
 
     // 第 2 轮 3 个宝藏关：[14, 27, 40] -> 累计 totalCleared: 54, 67, 80
-    expect(getUnlockedFishSkins(53)).toHaveLength(8);
-    expect(getUnlockedFishSkins(54)).toHaveLength(9);
-    expect(getUnlockedFishSkins(67)).toHaveLength(10);
-    expect(getUnlockedFishSkins(79)).toHaveLength(10);
-    expect(getUnlockedFishSkins(80)).toHaveLength(11);
-    expect(getUnlockedFishSkins(80).map((s) => s.id)).toEqual(FISH_SKINS.slice(0, 11).map((s) => s.id));
+    expect(getUnlockedFishSkins(53)).toHaveLength(8 + freeCount);
+    expect(getUnlockedFishSkins(54)).toHaveLength(9 + freeCount);
+    expect(getUnlockedFishSkins(67)).toHaveLength(10 + freeCount);
+    expect(getUnlockedFishSkins(79)).toHaveLength(10 + freeCount);
+    expect(getUnlockedFishSkins(80)).toHaveLength(11 + freeCount);
 
     expect(getNextLockedFishSkin(0)).toMatchObject({ round: 1, level: ROUND1_TREASURE_LEVELS[0], requiredCleared: 2 });
     expect(getNextLockedFishSkin(40)).toMatchObject({ round: 2, level: ROUND2_TREASURE_LEVELS[0], requiredCleared: 54 });
@@ -71,7 +74,7 @@ describe('fish skin treasure progression', () => {
     expect(next).not.toBeNull();
     expect(next).toMatchObject({ round: 3 });
     expect(next!.requiredCleared).toBe(80 + next!.level);
-    expect(getUnlockedFishSkins(next!.requiredCleared)).toHaveLength(12);
+    expect(getUnlockedFishSkins(next!.requiredCleared)).toHaveLength(12 + freeCount);
   });
 
   it('grants full-screen scene backgrounds exclusively to 传说 and 至臻 tiers', () => {

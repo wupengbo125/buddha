@@ -7,6 +7,7 @@ export const CAPTION_MIN_MS = 200;
 export const CAPTION_MAX_MS = 10000;
 export const CAPTION_DEFAULT_MS = 1200;
 export const DEFAULT_TIMEZONE = 'Asia/Shanghai';
+export const ATTENTION_DEFAULT_LEVEL = 1;
 
 export interface Settings {
   captionMs: number;
@@ -36,7 +37,7 @@ export function defaultSettings(): Settings {
     timeZone: DEFAULT_TIMEZONE,
     soundEnabled: true,
     soundVoice: DEFAULT_FISH_SOUND,
-    attentionLevel: 0,
+    attentionLevel: ATTENTION_DEFAULT_LEVEL,
   };
 }
 
@@ -52,7 +53,8 @@ export function loadSettings(): Settings {
       // 老数据缺字段时默认开；仅显式 false 才关。
       soundEnabled: parsed.soundEnabled !== false,
       soundVoice: resolveFishSound(parsed.soundVoice),
-      attentionLevel: clampAttentionLevel(Number(parsed.attentionLevel)),
+      // 新账号或老数据缺字段时默认开启约 1 分钟提醒；用户手动关成 0 时保持关闭。
+      attentionLevel: parsed.attentionLevel === undefined ? ATTENTION_DEFAULT_LEVEL : clampAttentionLevel(Number(parsed.attentionLevel)),
     };
   } catch {
     return defaultSettings();
