@@ -15,6 +15,27 @@
   border-radius: 50%;
   animation: auraBreathe 5.2s ease-in-out infinite;
 }
+/* 至臻专属：柔和流转的祥云彩光 */
+.fish-fx-clouds {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--skin-accent, #e6b85c) 28%, transparent) 0deg,
+    color-mix(in srgb, var(--skin-accent-soft, #f6b8c4) 24%, transparent) 90deg,
+    rgba(168, 218, 250, 0.22) 180deg,
+    color-mix(in srgb, var(--skin-accent, #d88ef0) 26%, transparent) 270deg,
+    color-mix(in srgb, var(--skin-accent, #e6b85c) 28%, transparent) 360deg
+  );
+  filter: blur(26px);
+  opacity: 0.78;
+  animation: auraCloudSpin 16s linear infinite;
+}
+.fish-fx-compact .fish-fx-clouds {
+  filter: blur(12px);
+  opacity: 0.62;
+}
 .fish-stage > .wooden-fish { position: relative; z-index: 1; }
 
 /* 敲击发散光波（按品级与皮肤差异化） */
@@ -45,6 +66,11 @@
 .fish-ripple-wrap[data-effect='aurora'] .fish-ripple {
   border-width: 3px;
   filter: blur(2px);
+}
+/* 莲华 / 樱桃系：柔光双色莲晕波纹 */
+.fish-ripple-wrap[data-effect='lotus'] .fish-ripple {
+  border-width: 2.5px;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--skin-accent, #f49eba) 42%, transparent);
 }
 /* 霓裳梵光：七彩柔光圈 */
 .fish-ripple-wrap[data-effect='prism'] .fish-ripple {
@@ -198,6 +224,11 @@
 @keyframes auraBreathe {
   0%, 100% { opacity: .66; transform: scale(.95); }
   50% { opacity: 1; transform: scale(1.05); }
+}
+@keyframes auraCloudSpin {
+  0% { transform: rotate(0deg) scale(.96); }
+  50% { transform: rotate(180deg) scale(1.04); }
+  100% { transform: rotate(360deg) scale(.96); }
 }
 @keyframes rippleEcho {
   0% { transform: scale(.86); opacity: .56; }

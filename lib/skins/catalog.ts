@@ -5,9 +5,10 @@ export const ROUND2_TREASURE_LEVELS = [14, 27, 40] as const;
 
 /**
  * 全部木鱼皮肤清单（新增 / 下架皮肤只需维护此文件）：
- * - 基础 / 精工 / 典藏：仅更换木鱼本体
- * - 史诗：木鱼本体 + 周围柔和氛围光晕与定制涟漪
- * - 传说 / 至臻：木鱼本体 + 环绕动态法阵/飘带/檀烟/光束/微粒 + 双环敲击回响
+ * - 基础 / 典藏：纯净木鱼本体，无额外背光
+ * - 史诗：木鱼本体 + 柔和单色氛围背光
+ * - 传说：木鱼本体 + 宽幅双色呼吸光晕 + 专属敲击光波与微粒
+ * - 至臻：木鱼本体 + 宽幅双色光晕 + 流转祥云彩光 + 专属敲击光波与微粒
  */
 export const FISH_SKINS = [
   // 初始自带（唯一默认免费）
@@ -38,7 +39,7 @@ export const FISH_SKINS = [
     name: '空谷幽兰',
     tier: '典藏',
     desc: '紫罗兰玉，银枝幽兰',
-    src: '/skins/fish-orchid-jade.png?v=7',
+    src: '/skins/fish-orchid-jade.png?v=8',
   },
   {
     id: 'aurora',
@@ -48,7 +49,7 @@ export const FISH_SKINS = [
     src: '/skins/fish-aurora.png?v=5',
     scene: {
       effect: 'aurora',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(74, 212, 178, 0.24) 0%, rgba(138, 112, 232, 0.16) 46%, transparent 72%)',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(74, 212, 178, 0.26) 0%, rgba(138, 112, 232, 0.16) 46%, transparent 72%)',
       accent: '#42cfa8',
       accentSoft: '#9b7ef5',
     },
@@ -58,7 +59,13 @@ export const FISH_SKINS = [
     name: '粉彩百花',
     tier: '史诗',
     desc: '粉彩桃蝶，金边锦座',
-    src: '/skins/fish-famille-rose.png?v=7',
+    src: '/skins/fish-famille-rose.png?v=8',
+    scene: {
+      effect: 'glow',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(232, 178, 186, 0.22), transparent 68%)',
+      accent: '#e09aa6',
+      accentSoft: '#f6d8dc',
+    },
   },
   {
     id: 'morning-dew',
@@ -67,10 +74,10 @@ export const FISH_SKINS = [
     desc: '碧水琉璃，青荷银露',
     src: '/skins/fish-morning-dew.png?v=7',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(102, 204, 212, 0.24) 0%, rgba(182, 236, 238, 0.11) 48%, transparent 74%)',
+      effect: 'aurora',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(92, 206, 214, 0.26) 0%, rgba(164, 234, 238, 0.15) 46%, transparent 72%)',
       accent: '#62cad4',
       accentSoft: '#bef0f2',
-      effect: 'aurora',
     },
   },
   {
@@ -78,12 +85,12 @@ export const FISH_SKINS = [
     name: '落樱琉璃',
     tier: '至臻',
     desc: '粉晶飞樱，珠帘莲座',
-    src: '/skins/fish-sakura-crystal.png?v=7',
+    src: '/skins/fish-sakura-crystal.png?v=8',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(244, 158, 186, 0.24) 0%, rgba(252, 206, 224, 0.10) 48%, transparent 74%)',
+      effect: 'lotus',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(244, 158, 186, 0.30) 0%, rgba(252, 206, 224, 0.18) 46%, transparent 74%)',
       accent: '#f49eba',
       accentSoft: '#fce0ea',
-      effect: 'lotus',
     },
   },
   {
@@ -94,9 +101,9 @@ export const FISH_SKINS = [
     src: '/skins/fish-lotus.png?v=7',
     scene: {
       effect: 'lotus',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(242, 206, 126, 0.26) 0%, rgba(92, 184, 162, 0.14) 46%, transparent 72%)',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(242, 190, 168, 0.30) 0%, rgba(246, 214, 158, 0.18) 46%, transparent 74%)',
       accent: '#e6b85c',
-      accentSoft: '#6bc4ae',
+      accentSoft: '#f6b8c4',
     },
   },
 
@@ -113,12 +120,12 @@ export const FISH_SKINS = [
     name: '沧海明珠',
     tier: '传说',
     desc: '粉金珠母，银浪珠穗',
-    src: '/skins/fish-peach-pearl.png?v=7',
+    src: '/skins/fish-peach-pearl.png?v=8',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(242, 192, 198, 0.24) 0%, rgba(252, 232, 220, 0.11) 48%, transparent 74%)',
+      effect: 'prism',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(242, 192, 198, 0.26) 0%, rgba(252, 226, 206, 0.15) 46%, transparent 72%)',
       accent: '#f2c0c6',
       accentSoft: '#fce8dc',
-      effect: 'prism',
     },
   },
   {
@@ -126,12 +133,12 @@ export const FISH_SKINS = [
     name: '幻彩蝶梦',
     tier: '至臻',
     desc: '虹光蝶影，紫晶流苏',
-    src: '/skins/fish-prism-butterfly.png?v=7',
+    src: '/skins/fish-prism-butterfly.png?v=8',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(142, 186, 250, 0.24) 0%, rgba(206, 168, 250, 0.12) 48%, transparent 74%)',
+      effect: 'prism',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(142, 186, 250, 0.30) 0%, rgba(206, 168, 250, 0.18) 46%, transparent 74%)',
       accent: '#8ebafa',
       accentSoft: '#cea8fa',
-      effect: 'prism',
     },
   },
 
@@ -150,10 +157,10 @@ export const FISH_SKINS = [
     desc: '玉瓷祥云，白鹤青莲',
     src: '/skins/fish-crane-cloud.png?v=7',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(142, 198, 224, 0.24) 0%, rgba(236, 226, 194, 0.11) 48%, transparent 74%)',
+      effect: 'aurora',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(142, 198, 224, 0.26) 0%, rgba(236, 226, 194, 0.15) 46%, transparent 72%)',
       accent: '#86c2de',
       accentSoft: '#efe6c6',
-      effect: 'aurora',
     },
   },
   {
@@ -163,10 +170,10 @@ export const FISH_SKINS = [
     desc: '粉霞白玉，牡丹丝带',
     src: '/skins/fish-cloud-peony.png?v=8',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(246, 178, 192, 0.25) 0%, rgba(254, 224, 230, 0.11) 48%, transparent 74%)',
+      effect: 'lotus',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(246, 178, 192, 0.30) 0%, rgba(254, 224, 230, 0.18) 46%, transparent 74%)',
       accent: '#f4a2b4',
       accentSoft: '#fde2e8',
-      effect: 'lotus',
     },
   },
   {
@@ -176,10 +183,10 @@ export const FISH_SKINS = [
     desc: '月白珠光，金桂流苏',
     src: '/skins/fish-moon-osmanthus.png?v=6',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(238, 202, 126, 0.24) 0%, rgba(252, 238, 196, 0.11) 48%, transparent 74%)',
+      effect: 'sunburst',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(238, 202, 126, 0.26) 0%, rgba(252, 238, 196, 0.15) 46%, transparent 72%)',
       accent: '#e6be6a',
       accentSoft: '#faf0cc',
-      effect: 'sunburst',
     },
   },
   {
@@ -187,10 +194,10 @@ export const FISH_SKINS = [
     name: '霓裳梵光',
     tier: '至臻',
     desc: '七彩珠光环，棱镜星辉流转',
-    src: '/skins/fish-radiance.png?v=7',
+    src: '/skins/fish-radiance.png?v=8',
     scene: {
       effect: 'prism',
-      backdrop: 'radial-gradient(circle at 50% 50%, rgba(232, 162, 245, 0.24) 0%, rgba(126, 206, 248, 0.16) 46%, transparent 72%)',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(232, 162, 245, 0.30) 0%, rgba(126, 206, 248, 0.18) 46%, transparent 74%)',
       accent: '#d88ef0',
       accentSoft: '#7bd8f8',
     },
@@ -202,10 +209,10 @@ export const FISH_SKINS = [
     desc: '彩蝶繁花，粉莲珠穗',
     src: '/skins/fish-fairy-butterfly.png?v=7',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(244, 176, 192, 0.24) 0%, rgba(248, 224, 186, 0.11) 48%, transparent 74%)',
+      effect: 'prism',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(244, 176, 192, 0.26) 0%, rgba(248, 224, 186, 0.15) 46%, transparent 72%)',
       accent: '#f2acbe',
       accentSoft: '#fae2bc',
-      effect: 'prism',
     },
   },
   {
@@ -215,10 +222,10 @@ export const FISH_SKINS = [
     desc: '淡紫晶莹，紫藤珠帘',
     src: '/skins/fish-celestial-wisteria.png?v=7',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(192, 152, 236, 0.25) 0%, rgba(228, 206, 250, 0.12) 48%, transparent 74%)',
+      effect: 'prism',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(192, 152, 236, 0.30) 0%, rgba(228, 206, 250, 0.18) 46%, transparent 74%)',
       accent: '#be92ec',
       accentSoft: '#e6d2fa',
-      effect: 'prism',
     },
   },
   {
@@ -228,10 +235,10 @@ export const FISH_SKINS = [
     desc: '桃晶飞瓣，粉莲飘带',
     src: '/skins/fish-peach-blossom.png?v=7',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(248, 168, 178, 0.25) 0%, rgba(254, 218, 220, 0.12) 48%, transparent 74%)',
+      effect: 'lotus',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(248, 168, 178, 0.30) 0%, rgba(254, 218, 220, 0.18) 46%, transparent 74%)',
       accent: '#f6a4b0',
       accentSoft: '#fee0e4',
-      effect: 'lotus',
     },
   },
   {
@@ -239,12 +246,12 @@ export const FISH_SKINS = [
     name: '霓裳羽衣',
     tier: '至臻',
     desc: '七彩珠光，霓裳仙带',
-    src: '/skins/fish-rainbow-chiffon.png?v=7',
+    src: '/skins/fish-rainbow-chiffon.png?v=8',
     scene: {
-      backdrop: 'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(220, 174, 246, 0.25) 0%, rgba(154, 222, 246, 0.13) 48%, transparent 74%)',
+      effect: 'prism',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(220, 174, 246, 0.30) 0%, rgba(154, 222, 246, 0.18) 46%, transparent 74%)',
       accent: '#d8a6f6',
       accentSoft: '#9adcf6',
-      effect: 'prism',
     },
   },
 ] as const satisfies readonly FishSkin[];
