@@ -146,9 +146,15 @@ export const FISH_SKINS = [
   {
     id: 'white-camellia',
     name: '素雪山茶',
-    tier: '典藏',
-    desc: '凝脂白玉，素雪茶花',
+    tier: '至臻',
+    desc: '凝脂白玉，素雪茶花流光',
     src: '/skins/fish-white-camellia.png?v=7',
+    scene: {
+      effect: 'prism',
+      backdrop: 'radial-gradient(circle at 50% 50%, rgba(242, 236, 224, 0.34) 0%, rgba(196, 222, 240, 0.20) 46%, transparent 74%)',
+      accent: '#d8ceb8',
+      accentSoft: '#e4f0fa',
+    },
   },
   {
     id: 'crane-cloud',
